@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warframe Essential Mods &amp; Routine Tracker</title>
+    <style>
+        :root {
+            --bg-primary: #0b0e14;
+            --bg-secondary: #151b26;
+            --bg-tertiary: #1e2636;
+            --accent-gold: #d4af37;
+            --accent-cyan: #00d2ff;
+            --accent-purple: #a855f7;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border-color: #2d3748;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h1 {
+            color: var(--accent-gold);
+            font-size: 1.9rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background-color: var(--bg-secondary);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 160px;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            border-color: var(--accent-cyan);
+        }
+
+        .tab-btn.active {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-gold);
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.15);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .progress-container {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.15rem;
+            margin-bottom: 1.75rem;
+            position: sticky;
+            top: 0.75rem;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background-color: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-gold));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .controls {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 0.85rem;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        button.action-btn {
+            background-color: var(--bg-tertiary);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            transition: all 0.2s;
+        }
+
+        button.action-btn:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+        }
+
+        .category {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .category-header {
+            background-color: var(--bg-tertiary);
+            padding: 0.9rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .category-title {
+            color: var(--accent-cyan);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .category-source {
+            font-size: 0.78rem;
+            color: var(--accent-gold);
+            background-color: rgba(212, 175, 55, 0.1);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .subcategory-title {
+            padding: 0.75rem 1.25rem 0.25rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .mod-list {
+            list-style: none;
+            padding: 0.4rem 0;
+        }
+
+        .mod-item {
+            display: flex;
+            align-items: center;
+            padding: 0.6rem 1.25rem;
+            border-bottom: 1px solid rgba(45, 55, 72, 0.4);
+            transition: background-color 0.15s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .mod-item:last-child {
+            border-bottom: none;
+        }
+
+        .mod-item:hover {
+            background-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .mod-item.checked {
+            opacity: 0.52;
+        }
+
+        .mod-item.checked .mod-name {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--text-muted);
+            border-radius: 4px;
+            margin-right: 1rem;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        input[type="checkbox"]:checked {
+            background-color: var(--success);
+            border-color: var(--success);
+        }
+
+        input[type="checkbox"]:checked::after {
+            content: "✓";
+            position: absolute;
+            color: #fff;
+            font-size: 13px;
+            font-weight: bold;
+            left: 2px;
+            top: -2px;
+        }
+
+        .mod-info {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.5rem;
+            width: 100%;
+        }
+
+        .mod-name {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .mod-meta {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        .tag {
+            font-size: 0.74rem;
+            padding: 0.1rem 0.45rem;
+            border-radius: 3px;
+            background-color: var(--bg-tertiary);
+            color: var(--accent-cyan);
+            border: 1px solid var(--border-color);
+            margin-left: auto;
+        }
+
+        .tag.sp {
+            color: #f87171;
+            border-color: rgba(248, 113, 113, 0.4);
+            background-color: rgba(248, 113, 113, 0.1);
+        }
+
+        .tag.standing {
+            color: #34d399;
+            border-color: rgba(52, 211, 153, 0.4);
+            background-color: rgba(52, 211, 153, 0.1);
+        }
+
+        .tag.primary {
+            color: var(--accent-cyan);
+            border-color: rgba(0, 210, 255, 0.35);
+            background-color: rgba(0, 210, 255, 0.08);
+        }
+
+        .tag.secondary {
+            color: var(--accent-purple);
+            border-color: rgba(168, 85, 247, 0.35);
+            background-color: rgba(168, 85, 247, 0.1);
+        }
+
+        .tag.melee {
+            color: var(--accent-gold);
+            border-color: rgba(212, 175, 55, 0.35);
+            background-color: rgba(212, 175, 55, 0.1);
+        }
+
+        .category.current-week {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 16px rgba(212, 175, 55, 0.15);
+        }
+
+        .current-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #0b0e14;
+            background-color: var(--accent-gold);
+            padding: 0.12rem 0.5rem;
+            border-radius: 4px;
+            margin-left: 0.5rem;
+        }
+
+        .incarnon-checks {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-right: 1rem;
+            flex-shrink: 0;
+        }
+
+        .check-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 0.2rem 0.5rem;
+            cursor: pointer;
+            user-select: none;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .check-pill:hover {
+            border-color: var(--accent-cyan);
+            color: var(--text-main);
+        }
+
+        .check-pill input[type="checkbox"] {
+            margin-right: 0;
+            width: 15px;
+            height: 15px;
+        }
+
+        .check-pill input[type="checkbox"]:checked::after {
+            font-size: 11px;
+            left: 1px;
+            top: -2px;
+        }
+
+        .check-pill.installed input[type="checkbox"]:checked {
+            background-color: var(--accent-gold);
+            border-color: var(--accent-gold);
+        }
+
+        .check-pill.installed input[type="checkbox"]:checked::after {
+            color: #0b0e14;
+        }
+
+        @media (max-width: 600px) {
+            .mod-item.incarnon-item {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            .incarnon-checks {
+                margin-right: 0;
+            }
+        }
+
+        /* Floating Mod Hover Card */
+        #mod-tooltip {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            background: linear-gradient(145deg, #161d2b, #0d111a);
+            border: 1px solid var(--accent-gold);
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            width: 310px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85), 0 0 16px rgba(212, 175, 55, 0.2);
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.14s ease, transform 0.14s ease;
+            display: none;
+        }
+
+        #mod-tooltip.visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.45rem;
+            margin-bottom: 0.55rem;
+        }
+
+        .tt-title {
+            color: var(--accent-gold);
+            font-weight: 700;
+            font-size: 0.98rem;
+        }
+
+        .tt-drain-box {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .tt-polarity {
+            color: var(--accent-cyan);
+            font-size: 0.95rem;
+        }
+
+        .tt-rank {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 0.35rem;
+        }
+
+        .tt-effect {
+            font-size: 0.86rem;
+            color: #f1f5f9;
+            line-height: 1.45;
+        }
+
+        .tt-polarity-label {
+            margin-top: 0.55rem;
+            padding-top: 0.4rem;
+            border-top: 1px dashed rgba(45, 55, 72, 0.7);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 600px) {
+            .tag {
+                margin-left: 0;
+            }
+            #mod-tooltip {
+                width: 270px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Warframe Endgame &amp; Routine Tracker</h1>
+            <p class="subtitle">Hover any mod for Max Rank stats, Polarity &amp; Drain &bull; Auto-saves to localStorage</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="switchTab('mods', this)">Essential Mods</button>
+            <button class="tab-btn" onclick="switchTab('daily', this)">Daily Reputation</button>
+            <button class="tab-btn" onclick="switchTab('weekly', this)">Weekly Tasks</button>
+            <button class="tab-btn" onclick="switchTab('incarnons', this)">Incarnon Genesis</button>
+        </nav>
+
+        <!-- ==================== TAB 1: ESSENTIAL MODS ==================== -->
+        <div id="tab-mods" class="tab-content active">
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span>Essential Mods Collection</span>
+                    <span id="progress-text-mods">0 / 0 (0%)</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-bar-mods"></div>
+                </div>
+                <div class="controls">
+                    <button class="action-btn" id="hide-btn-mods" onclick="toggleHide('mods')">Hide Completed</button>
+                    <button class="action-btn" onclick="resetSection('mods', 'Reset all Essential Mods?')">Reset Mods</button>
+                </div>
+            </div>
+
+            <!-- 1. Galvanized Mods -->
+            <section class="category">
+                <div class="category-header">
+                    <h2 class="category-title">1. Galvanized Mods</h2>
+                    <span class="category-source">Arbitrations / Arbiters of Hexis (20 Vitus Essence each)</span>
+                </div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="galv-chamber">
+                        <div class="mod-info">
+                            <span class="mod-name">Galvanized Chamber</span>
+                            <span class="mod-meta">Multishot</span>
+                            <span class="tag">Rifle</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="galv-hell">
+                        <div class="mod-info">
+                            <span class="mod-name">Galvanized Hell</span>
+                            <span class="mod-meta">Multishot</span>
+                            <span class="tag">Shotgun</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="galv-diffusion">
+                        <div class="mod-info">
+                            <span class="mod-name">Galvanized Diffusion</span>
+                            <span class="mod-meta">Multishot</span>
+                            <span class="tag">Pistol</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="galv-aptitude">
+                        <div class="mod-info">
+                            <span class="mod-name">Galvanized Aptitude</span>
+                            <span class="mod-meta">Direct Damage per Status</span>
+                            <span class="tag">Rifle</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="galv-savvy">
+                        <div class="mod-info">
+                            <span class="mod-name">Galvanized Savvy</span>
+                            <span class="mod-meta">Direct Damage per Status</span>
+                            <span class="tag">Shotgun</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="galv-shot">
+                        <div class="mod-info">
+                            <span class="mod-name">Galvanized Shot</span>
+                            <span class="mod-meta">Direct Damage per Status</span>
+                            <span class="tag">Pistol</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="galv-steel">
+                        <div class="mod-info">
+                            <span class="mod-name">Galvanized Steel</span>
+                            <span class="mod-meta">Critical Chance &amp; Critical Damage</span>
+                            <span class="tag">Melee</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="galv-elementalist">
+                        <div class="mod-info">
+                            <span class="mod-name">Galvanized Elementalist</span>
+                            <span class="mod-meta">Status Damage</span>
+                            <span class="tag">Melee</span>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- 2. Corrupted Mods -->
+            <section class="category">
+                <div class="category-header">
+                    <h2 class="category-title">2. Corrupted Mods</h2>
+                    <span class="category-source">Deimos Orokin Vaults (Requires Dragon Keys)</span>
+                </div>
+                <div class="subcategory-title">Warframe</div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="corr-blind-rage">
+                        <div class="mod-info">
+                            <span class="mod-name">Blind Rage</span>
+                            <span class="mod-meta">+Ability Strength / -Ability Efficiency</span>
+                            <span class="tag">Warframe</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="corr-transient">
+                        <div class="mod-info">
+                            <span class="mod-name">Transient Fortitude</span>
+                            <span class="mod-meta">+Ability Strength / -Ability Duration</span>
+                            <span class="tag">Warframe</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="corr-narrow">
+                        <div class="mod-info">
+                            <span class="mod-name">Narrow Minded</span>
+                            <span class="mod-meta">+Ability Duration / -Ability Range</span>
+                            <span class="tag">Warframe</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="corr-overextended">
+                        <div class="mod-info">
+                            <span class="mod-name">Overextended</span>
+                            <span class="mod-meta">+Ability Range / -Ability Strength</span>
+                            <span class="tag">Warframe</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="corr-fleeting">
+                        <div class="mod-info">
+                            <span class="mod-name">Fleeting Expertise</span>
+                            <span class="mod-meta">+Ability Efficiency / -Ability Duration</span>
+                            <span class="tag">Warframe</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="corr-catalyzing">
+                        <div class="mod-info">
+                            <span class="mod-name">Catalyzing Shields</span>
+                            <span class="mod-meta">Essential for Shield Gating builds</span>
+                            <span class="tag">Warframe</span>
+                        </div>
+                    </li>
+                </ul>
+                <div class="subcategory-title">Weapons</div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="corr-crit-delay">
+                        <div class="mod-info">
+                            <span class="mod-name">Critical Delay</span>
+                            <span class="mod-meta">+200% Critical Chance / -Fire Rate</span>
+                            <span class="tag">Rifle</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="corr-crit-decel">
+                        <div class="mod-info">
+                            <span class="mod-name">Critical Deceleration</span>
+                            <span class="mod-meta">+200% Critical Chance / -Fire Rate</span>
+                            <span class="tag">Shotgun</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="corr-creeping">
+                        <div class="mod-info">
+                            <span class="mod-name">Creeping Bullseye</span>
+                            <span class="mod-meta">+200% Critical Chance / -Fire Rate</span>
+                            <span class="tag">Pistol</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="corr-vile-accel">
+                        <div class="mod-info">
+                            <span class="mod-name">Vile Acceleration</span>
+                            <span class="mod-meta">+90% Fire Rate / -15% Damage</span>
+                            <span class="tag">Rifle</span>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- 3. 60/60 Elemental Mods -->
+            <section class="category">
+                <div class="category-header">
+                    <h2 class="category-title">3. 60/60 Elemental Mods</h2>
+                    <span class="category-source">+60% Element / +60% Status Chance</span>
+                </div>
+                
+                <div class="subcategory-title">Toxin — Corrupted Vor (Void Missions Level 40+)</div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-malignant">
+                        <div class="mod-info">
+                            <span class="mod-name">Malignant Force</span>
+                            <span class="mod-meta">Toxin / Status</span>
+                            <span class="tag">Rifle</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-toxic-barrage">
+                        <div class="mod-info">
+                            <span class="mod-name">Toxic Barrage</span>
+                            <span class="mod-meta">Toxin / Status</span>
+                            <span class="tag">Shotgun</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-pestilence">
+                        <div class="mod-info">
+                            <span class="mod-name">Pistol Pestilence</span>
+                            <span class="mod-meta">Toxin / Status</span>
+                            <span class="tag">Pistol</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-virulent">
+                        <div class="mod-info">
+                            <span class="mod-name">Virulent Scourge</span>
+                            <span class="mod-meta">Toxin / Status</span>
+                            <span class="tag">Melee</span>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="subcategory-title">Heat — Spy Missions (All 3 Data Vaults)</div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-thermite">
+                        <div class="mod-info">
+                            <span class="mod-name">Thermite Rounds</span>
+                            <span class="mod-meta">High-tier Spy</span>
+                            <span class="tag">Rifle</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-scattering">
+                        <div class="mod-info">
+                            <span class="mod-name">Scattering Inferno</span>
+                            <span class="mod-meta">High-tier Spy</span>
+                            <span class="tag">Shotgun</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-scorch">
+                        <div class="mod-info">
+                            <span class="mod-name">Scorch</span>
+                            <span class="mod-meta">High-tier Spy</span>
+                            <span class="tag">Pistol</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-volcanic">
+                        <div class="mod-info">
+                            <span class="mod-name">Volcanic Edge</span>
+                            <span class="mod-meta">Low-tier Spy</span>
+                            <span class="tag">Melee</span>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="subcategory-title">Cold — Spy Missions (All 3 Data Vaults)</div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-rime">
+                        <div class="mod-info">
+                            <span class="mod-name">Rime Rounds</span>
+                            <span class="mod-meta">Mid-tier Spy</span>
+                            <span class="tag">Rifle</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-frigid">
+                        <div class="mod-info">
+                            <span class="mod-name">Frigid Blast</span>
+                            <span class="mod-meta">High-tier Spy</span>
+                            <span class="tag">Shotgun</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-frostbite">
+                        <div class="mod-info">
+                            <span class="mod-name">Frostbite</span>
+                            <span class="mod-meta">High-tier Spy</span>
+                            <span class="tag">Pistol</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-vicious">
+                        <div class="mod-info">
+                            <span class="mod-name">Vicious Frost</span>
+                            <span class="mod-meta">Low-tier Spy</span>
+                            <span class="tag">Melee</span>
+                        </div>
+                    </li>
+                </ul>
+
+                <div class="subcategory-title">Electricity — Eris Hive Sabotage &amp; Baro Ki'Teer</div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-high-voltage">
+                        <div class="mod-info">
+                            <span class="mod-name">High Voltage</span>
+                            <span class="mod-meta">Eris Hive Sabotage (All 3 Caches)</span>
+                            <span class="tag">Rifle</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-shell-shock">
+                        <div class="mod-info">
+                            <span class="mod-name">Shell Shock</span>
+                            <span class="mod-meta">Eris Hive Sabotage (All 3 Caches)</span>
+                            <span class="tag">Shotgun</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-jolt">
+                        <div class="mod-info">
+                            <span class="mod-name">Jolt</span>
+                            <span class="mod-meta">Baro Ki'Teer</span>
+                            <span class="tag">Pistol</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="6060-voltaic">
+                        <div class="mod-info">
+                            <span class="mod-name">Voltaic Strike</span>
+                            <span class="mod-meta">Baro Ki'Teer</span>
+                            <span class="tag">Melee</span>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- 4. Nightmare Mods -->
+            <section class="category">
+                <div class="category-header">
+                    <h2 class="category-title">4. Nightmare Mods</h2>
+                    <span class="category-source">Nightmare Nodes on Star Chart</span>
+                </div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="nm-lethal">
+                        <div class="mod-info">
+                            <span class="mod-name">Lethal Torrent</span>
+                            <span class="mod-meta">+60% Multishot &amp; +60% Fire Rate (High-tier planets)</span>
+                            <span class="tag">Pistol</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="nm-animal">
+                        <div class="mod-info">
+                            <span class="mod-name">Animal Instinct</span>
+                            <span class="mod-meta">Enemy &amp; Loot Radar (High-tier planets)</span>
+                            <span class="tag">Companion</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="nm-constitution">
+                        <div class="mod-info">
+                            <span class="mod-name">Constitution</span>
+                            <span class="mod-meta">+28% Ability Duration &amp; Knockdown Recovery (High-tier)</span>
+                            <span class="tag">Warframe</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="nm-blaze">
+                        <div class="mod-info">
+                            <span class="mod-name">Blaze</span>
+                            <span class="mod-meta">Low-tier planets (1% drop — recommended to buy with Plat)</span>
+                            <span class="tag">Shotgun</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="nm-hammer">
+                        <div class="mod-info">
+                            <span class="mod-name">Hammer Shot</span>
+                            <span class="mod-meta">Low-tier planets (1% drop — recommended to buy with Plat)</span>
+                            <span class="tag">Rifle</span>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- 5. Essential Survivability & Utility Mods -->
+            <section class="category">
+                <div class="category-header">
+                    <h2 class="category-title">5. Essential Survivability &amp; Utility Mods</h2>
+                    <span class="category-source">Various Endgame Activities</span>
+                </div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="util-adaptation">
+                        <div class="mod-info">
+                            <span class="mod-name">Adaptation</span>
+                            <span class="mod-meta">Arbitration rotation reward</span>
+                            <span class="tag">Warframe</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="util-rolling-guard">
+                        <div class="mod-info">
+                            <span class="mod-name">Rolling Guard</span>
+                            <span class="mod-meta">Arbiters of Hexis (20 Vitus Essence)</span>
+                            <span class="tag">Warframe</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="util-hunter-munitions">
+                        <div class="mod-info">
+                            <span class="mod-name">Hunter Munitions</span>
+                            <span class="mod-meta">Ghoul Purge Bounties (Plains of Eidolon)</span>
+                            <span class="tag">Rifle</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="util-condition-overload">
+                        <div class="mod-info">
+                            <span class="mod-name">Condition Overload</span>
+                            <span class="mod-meta">Deimos Cambion Drift enemies or Transmutation</span>
+                            <span class="tag">Melee</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="util-augur-secrets">
+                        <div class="mod-info">
+                            <span class="mod-name">Augur Secrets</span>
+                            <span class="mod-meta">Cetus Bounties</span>
+                            <span class="tag">Warframe</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="util-augur-message">
+                        <div class="mod-info">
+                            <span class="mod-name">Augur Message</span>
+                            <span class="mod-meta">Cetus Bounties</span>
+                            <span class="tag">Warframe</span>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+        </div>
+
+        <!-- ==================== TAB 2: DAILY REPUTATION ==================== -->
+        <div id="tab-daily" class="tab-content">
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span>Daily Standing &amp; Resets</span>
+                    <span id="progress-text-daily">0 / 0 (0%)</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-bar-daily"></div>
+                </div>
+                <div class="controls">
+                    <button class="action-btn" id="hide-btn-daily" onclick="toggleHide('daily')">Hide Completed</button>
+                    <button class="action-btn" onclick="resetSection('daily', 'Reset all Daily Reputation tasks for the new day?')">New Day Reset</button>
+                </div>
+            </div>
+
+            <!-- Endgame Hubs -->
+            <section class="category">
+                <div class="category-header">
+                    <h2 class="category-title">Endgame Hubs &amp; Late-Story Syndicates</h2>
+                    <span class="category-source">High-Value Arcanes, Archon Shards &amp; Catalysts</span>
+                </div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="rep-hex">
+                        <div class="mod-info">
+                            <span class="mod-name">The Hex (Höllvania — 1999)</span>
+                            <span class="mod-meta">Bounties &amp; Hex Treasures — Arcanes, Cyte-09, Reconifex/Vesper</span>
+                            <span class="tag standing">Daily Cap</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="rep-cavia">
+                        <div class="mod-info">
+                            <span class="mod-name">The Cavia (Sanctum Anatomica — Deimos)</span>
+                            <span class="mod-meta">Bounties &amp; Voca — Melee Arcanes, Dante, Qorvex</span>
+                            <span class="tag standing">Daily Cap</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="rep-holdfasts">
+                        <div class="mod-info">
+                            <span class="mod-name">The Holdfasts (Chrysalith — Zariman)</span>
+                            <span class="mod-meta">Bounties &amp; Voidplumes — Molt Augmented, Incarnon Weapons</span>
+                            <span class="tag standing">Daily Cap</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="rep-kahls">
+                        <div class="mod-info">
+                            <span class="mod-name">Kahl's Garrison (Drifter's Camp)</span>
+                            <span class="mod-meta">Stock via Break Narmer — Archon Mods &amp; Styanax</span>
+                            <span class="tag standing">Weekly Stock</span>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Open Worlds -->
+            <section class="category">
+                <div class="category-header">
+                    <h2 class="category-title">Open World Syndicates</h2>
+                    <span class="category-source">Zaws, Kitguns, Amps, Companions &amp; Helminth</span>
+                </div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="rep-ostron">
+                        <div class="mod-info">
+                            <span class="mod-name">Ostron (Cetus — Earth)</span>
+                            <span class="mod-meta">Bounties, Conservation, Fishing — Zaws &amp; Exodia Arcanes</span>
+                            <span class="tag standing">Daily Cap</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="rep-quills">
+                        <div class="mod-info">
+                            <span class="mod-name">The Quills (Cetus — Onkko)</span>
+                            <span class="mod-meta">Sentient Cores / Eidolons — Operator Amps &amp; Magus Arcanes</span>
+                            <span class="tag standing">Daily Cap</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="rep-solaris">
+                        <div class="mod-info">
+                            <span class="mod-name">Solaris United (Fortuna — Venus)</span>
+                            <span class="mod-meta">Bounties, Debt-Bonds, Conservation — Kitguns &amp; Gravimag</span>
+                            <span class="tag standing">Daily Cap</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="rep-vox">
+                        <div class="mod-info">
+                            <span class="mod-name">Vox Solaris (Fortuna — Little Duck)</span>
+                            <span class="mod-meta">Toroids / Profit-Taker — Best Amp Parts (777 / 177) &amp; Baruuk/Hildryn</span>
+                            <span class="tag standing">Daily Cap</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="rep-entrati">
+                        <div class="mod-info">
+                            <span class="mod-name">Entrati (Necralisk — Deimos)</span>
+                            <span class="mod-meta">Mother Tokens — Helminth Segment, Vulpaphyla, Lavos/Xaku</span>
+                            <span class="tag standing">Daily Cap</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="rep-necraloid">
+                        <div class="mod-info">
+                            <span class="mod-name">Necraloid (Necralisk — Loid)</span>
+                            <span class="mod-meta">Orokin Matrices (Isolation Vaults) — Necramechs &amp; Archguns</span>
+                            <span class="tag standing">Daily Cap</span>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Relay & Miscellaneous -->
+            <section class="category">
+                <div class="category-header">
+                    <h2 class="category-title">Relay Syndicates &amp; Daily Quick Tasks</h2>
+                    <span class="category-source">Relic Packs, Augment Mods &amp; Simaris</span>
+                </div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="rep-relay-pledge">
+                        <div class="mod-info">
+                            <span class="mod-name">Primary Relay Syndicates (Pledge + Medallions)</span>
+                            <span class="mod-meta">Augment Mods, Relic Packs (20k standing), Weapon Parts</span>
+                            <span class="tag standing">Daily Cap</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="rep-simaris">
+                        <div class="mod-info">
+                            <span class="mod-name">Cephalon Simaris (Daily Synthesis Target)</span>
+                            <span class="mod-meta">Companion Mods, Simulacrum Key, Health/Energy Conversion</span>
+                            <span class="tag standing">Daily Cap</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="rep-daily-sortie">
+                        <div class="mod-info">
+                            <span class="mod-name">Daily Sortie &amp; Steel Path Incursions</span>
+                            <span class="mod-meta">6x SP Incursions = 30 Steel Essence/day + Sortie Riven/Endo</span>
+                            <span class="tag sp">Daily Reset</span>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+        </div>
+
+        <!-- ==================== TAB 3: WEEKLY TASKS ==================== -->
+        <div id="tab-weekly" class="tab-content">
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span>Weekly Reset Checklist (Resets Sunday 00:00 UTC)</span>
+                    <span id="progress-text-weekly">0 / 0 (0%)</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-bar-weekly"></div>
+                </div>
+                <div class="controls">
+                    <button class="action-btn" id="hide-btn-weekly" onclick="toggleHide('weekly')">Hide Completed</button>
+                    <button class="action-btn" onclick="resetSection('weekly', 'Reset all Weekly Tasks for the new week?')">New Week Reset</button>
+                </div>
+            </div>
+
+            <!-- Duviri & Descendia -->
+            <section class="category">
+                <div class="category-header">
+                    <h2 class="category-title">Duviri &amp; Descendia (Tower of the Unum)</h2>
+                    <span class="category-source">Incarnon Genesis, Warframes &amp; Endgame Drops</span>
+                </div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-duviri-normal">
+                        <div class="mod-info">
+                            <span class="mod-name">The Circuit — Normal Path (Tier 10)</span>
+                            <span class="mod-meta">Base Warframe Blueprints (for Helminth) &amp; Augments</span>
+                            <span class="tag">Duviri</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-duviri-sp">
+                        <div class="mod-info">
+                            <span class="mod-name">The Circuit — Steel Path (Tier 10)</span>
+                            <span class="mod-meta">2x Incarnon Genesis Adapters + Duviri Arcanes</span>
+                            <span class="tag sp">Steel Path</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-descendia-normal">
+                        <div class="mod-info">
+                            <span class="mod-name">Descendia — Normal Mode</span>
+                            <span class="mod-meta">Weekly rotation rewards &amp; progression milestones</span>
+                            <span class="tag">Descendia</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-descendia-sp">
+                        <div class="mod-info">
+                            <span class="mod-name">Descendia — Steel Path Mode</span>
+                            <span class="mod-meta">Endgame Steel Path rewards, Arcanes &amp; Steel Essence</span>
+                            <span class="tag sp">Steel Path</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-acrithis">
+                        <div class="mod-info">
+                            <span class="mod-name">Acrithis Weekly Shop (Duviri / Dormizone)</span>
+                            <span class="mod-meta">Orokin Catalyst/Reactor, Exilus Adapter, Riven, Kuva (Pathos Clamps)</span>
+                            <span class="tag">Duviri</span>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Archon Shards & Deep Archemedia -->
+            <section class="category">
+                <div class="category-header">
+                    <h2 class="category-title">Archon Shards &amp; High-End Weekly Missions</h2>
+                    <span class="category-source">Sanctum Anatomica, 1999 &amp; Kahl</span>
+                </div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-hex-calendar">
+                        <div class="mod-info">
+                            <span class="mod-name">1999 Hex Calendar Tasks (Höllvania PC)</span>
+                            <span class="mod-meta">Seasonal Overrides, Archon Shards, Arcanes &amp; Hex Standing</span>
+                            <span class="tag">1999</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-eda">
+                        <div class="mod-info">
+                            <span class="mod-name">Elite Deep Archimedea (EDA — Necralisk)</span>
+                            <span class="mod-meta">Uses 2 Netracell Search Pulses — Up to 5x Tauforged/Shard &amp; Melee Arcane rolls</span>
+                            <span class="tag sp">Endgame</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-netracells">
+                        <div class="mod-info">
+                            <span class="mod-name">Netracells (Remaining 3 Search Pulses)</span>
+                            <span class="mod-meta">Sanctum Anatomica — Archon Shards &amp; Melee Crescendo/Duplicate</span>
+                            <span class="tag">Deimos</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-archon-hunt">
+                        <div class="mod-info">
+                            <span class="mod-name">Archon Hunt (Boreal / Amar / Nira)</span>
+                            <span class="mod-meta">Guaranteed Crimson, Amber, or Azure Archon Shard (20% base Tauforged)</span>
+                            <span class="tag sp">Endgame</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-bird3-shard">
+                        <div class="mod-info">
+                            <span class="mod-name">Bird 3 Archon Shard (Sanctum Anatomica)</span>
+                            <span class="mod-meta">Costs 30,000 Cavia Standing every week</span>
+                            <span class="tag standing">Cavia</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-kahl-mission">
+                        <div class="mod-info">
+                            <span class="mod-name">Kahl's Break Narmer Weekly Mission</span>
+                            <span class="mod-meta">105 Stock for Archon Mods / Styanax parts</span>
+                            <span class="tag">Drifter Camp</span>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Vendor & Star Chart Weeklies -->
+            <section class="category">
+                <div class="category-header">
+                    <h2 class="category-title">Weekly Vendors &amp; Star Chart Resets</h2>
+                    <span class="category-source">Teshin, Iron Wake, Yonta &amp; Nightwave</span>
+                </div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-teshin">
+                        <div class="mod-info">
+                            <span class="mod-name">Teshin Steel Path Honors (Relay)</span>
+                            <span class="mod-meta">Umbra Forma (every 8 weeks), 3x Riven Cipher / Kuva / Kitgun-Zaw Riven</span>
+                            <span class="tag sp">Steel Path</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-iron-wake">
+                        <div class="mod-info">
+                            <span class="mod-name">Palladino Riven &amp; Kuva Trade (Iron Wake — Earth)</span>
+                            <span class="mod-meta">2x Veiled Rivens + 35,000 Kuva for Riven Slivers</span>
+                            <span class="tag">Star Chart</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-yonta-kuva">
+                        <div class="mod-info">
+                            <span class="mod-name">Archimedean Yonta Kuva (Chrysalith — Zariman)</span>
+                            <span class="mod-meta">35,000 Kuva for 5x Voidplume Pinions</span>
+                            <span class="tag">Zariman</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-helminth">
+                        <div class="mod-info">
+                            <span class="mod-name">Helminth Invigorations (Orbiter)</span>
+                            <span class="mod-meta">3 weekly Warframe stat buffs (every 10 grants 1 free override)</span>
+                            <span class="tag">Orbiter</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this)">
+                        <input type="checkbox" id="wk-maroo-clem">
+                        <div class="mod-info">
+                            <span class="mod-name">Maroo's Ayatan Treasure &amp; Nightwave Weeklies</span>
+                            <span class="mod-meta">Ayatan Sculpture (Endo) + Nightwave Creds (Nitain/Potatoes)</span>
+                            <span class="tag">Star Chart</span>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+        </div>
+
+        <!-- ==================== TAB 4: INCARNON GENESIS ==================== -->
+        <div id="tab-incarnons" class="tab-content">
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span>Incarnon Genesis Adapters Collection (Steel Path Duviri Circuit)</span>
+                    <span id="progress-text-incarnons">0 / 0 (0%)</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-bar-incarnons"></div>
+                </div>
+                <div class="controls">
+                    <button class="action-btn" id="hide-btn-incarnons" onclick="toggleHide('incarnons')">Hide Completed</button>
+                    <button class="action-btn" onclick="resetSection('incarnons', 'Reset all Incarnon Genesis Adapters?')">Reset Incarnons</button>
+                </div>
+            </div>
+
+            <div id="incarnon-weeks"></div>
+        </div>
+    </div>
+
+    <!-- Hover Tooltip Container -->
+    <div id="mod-tooltip">
+        <div class="tt-header">
+            <span class="tt-title" id="tt-name">Mod Name</span>
+            <div class="tt-drain-box">
+                <span class="tt-polarity" id="tt-pol-symbol"> Madurai </span>
+                <span id="tt-drain">16</span>
+            </div>
+        </div>
+        <div class="tt-rank" id="tt-rank">Max Rank (10/10)</div>
+        <div class="tt-effect" id="tt-effect">Effect description</div>
+        <div class="tt-polarity-label">
+            <span id="tt-pol-name">Polarity: Madurai (V)</span>
+            <span id="tt-pol-halved">Halved: 8</span>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'warframe_endgame_tracker_v2';
+        const LEGACY_KEY = 'warframe_essential_mods_v1';
+        const hideState = { mods: false, daily: false, weekly: false, incarnons: false };
+
+        const INCARNON_ROTATION = [
+            {
+                week: 'Week 2',
+                dates: 'Nov 9 – Nov 16, 2026',
+                startUtc: '2026-11-09T00:00:00Z',
+                items: [
+                    { id: 'inc-boar', name: 'Boar', slot: 'Primary', type: 'Shotgun' },
+                    { id: 'inc-gammacor', name: 'Gammacor', slot: 'Secondary', type: 'Beam Pistol' },
+                    { id: 'inc-angstrum', name: 'Angstrum', slot: 'Secondary', type: 'Launcher Pistol' },
+                    { id: 'inc-gorgon', name: 'Gorgon', slot: 'Primary', type: 'Heavy Rifle' },
+                    { id: 'inc-anku', name: 'Anku', slot: 'Melee', type: 'Scythe' }
+                ]
+            },
+            {
+                week: 'Week 3',
+                dates: 'Nov 16 – Nov 23, 2026',
+                startUtc: '2026-11-16T00:00:00Z',
+                items: [
+                    { id: 'inc-bo', name: 'Bo', slot: 'Melee', type: 'Staff' },
+                    { id: 'inc-latron', name: 'Latron', slot: 'Primary', type: 'Semi-Auto Rifle' },
+                    { id: 'inc-furis', name: 'Furis', slot: 'Secondary', type: 'Auto Pistol' },
+                    { id: 'inc-furax', name: 'Furax', slot: 'Melee', type: 'Fist' },
+                    { id: 'inc-strun', name: 'Strun', slot: 'Primary', type: 'Shotgun' }
+                ]
+            },
+            {
+                week: 'Week 4',
+                dates: 'Nov 23 – Nov 30, 2026',
+                startUtc: '2026-11-23T00:00:00Z',
+                items: [
+                    { id: 'inc-lex', name: 'Lex', slot: 'Secondary', type: 'Heavy Pistol' },
+                    { id: 'inc-magistar', name: 'Magistar', slot: 'Melee', type: 'Hammer' },
+                    { id: 'inc-boltor', name: 'Boltor', slot: 'Primary', type: 'Auto Rifle' },
+                    { id: 'inc-bronco', name: 'Bronco', slot: 'Secondary', type: 'Hand Shotgun' },
+                    { id: 'inc-ceramic-dagger', name: 'Ceramic Dagger', slot: 'Melee', type: 'Dagger' }
+                ]
+            },
+            {
+                week: 'Week 5',
+                dates: 'Nov 30 – Dec 7, 2026',
+                startUtc: '2026-11-30T00:00:00Z',
+                items: [
+                    { id: 'inc-torid', name: 'Torid', slot: 'Primary', type: 'Launcher Rifle' },
+                    { id: 'inc-dual-toxocyst', name: 'Dual Toxocyst', slot: 'Secondary', type: 'Dual Pistols' },
+                    { id: 'inc-dual-ichor', name: 'Dual Ichor', slot: 'Melee', type: 'Dual Swords' },
+                    { id: 'inc-miter', name: 'Miter', slot: 'Primary', type: 'Sawblade Launcher' },
+                    { id: 'inc-atomos', name: 'Atomos', slot: 'Secondary', type: 'Beam Pistol' }
+                ]
+            },
+            {
+                week: 'Week 6',
+                dates: 'Dec 7 – Dec 14, 2026',
+                startUtc: '2026-12-07T00:00:00Z',
+                items: [
+                    { id: 'inc-ack-brunt', name: 'Ack & Brunt', slot: 'Melee', type: 'Sword & Shield' },
+                    { id: 'inc-soma', name: 'Soma', slot: 'Primary', type: 'Auto Rifle' },
+                    { id: 'inc-vasto', name: 'Vasto', slot: 'Secondary', type: 'Revolver' },
+                    { id: 'inc-nami-solo', name: 'Nami Solo', slot: 'Melee', type: 'Machete' },
+                    { id: 'inc-burston', name: 'Burston', slot: 'Primary', type: 'Burst Rifle' }
+                ]
+            },
+            {
+                week: 'Week 7',
+                dates: 'Dec 14 – Dec 21, 2026',
+                startUtc: '2026-12-14T00:00:00Z',
+                items: [
+                    { id: 'inc-zylok', name: 'Zylok', slot: 'Secondary', type: 'Duplex Pistol' },
+                    { id: 'inc-sibear', name: 'Sibear', slot: 'Melee', type: 'Hammer' },
+                    { id: 'inc-dread', name: 'Dread', slot: 'Primary', type: 'Bow' },
+                    { id: 'inc-despair', name: 'Despair', slot: 'Secondary', type: 'Thrown' },
+                    { id: 'inc-hate', name: 'Hate', slot: 'Melee', type: 'Scythe' }
+                ]
+            },
+            {
+                week: 'Week 8',
+                dates: 'Dec 21 – Dec 28, 2026',
+                startUtc: '2026-12-21T00:00:00Z',
+                items: [
+                    { id: 'inc-dera', name: 'Dera', slot: 'Primary', type: 'Auto Rifle' },
+                    { id: 'inc-sybaris', name: 'Sybaris', slot: 'Primary', type: 'Lever-Action Rifle' },
+                    { id: 'inc-cestra', name: 'Cestra', slot: 'Secondary', type: 'Auto Pistol' },
+                    { id: 'inc-sicarus', name: 'Sicarus', slot: 'Secondary', type: 'Burst Pistol' },
+                    { id: 'inc-okina', name: 'Okina', slot: 'Melee', type: 'Dual Daggers' }
+                ]
+            },
+            {
+                week: 'Week 9',
+                dates: 'Dec 28, 2026 – Jan 4, 2027',
+                startUtc: '2026-12-28T00:00:00Z',
+                items: [
+                    { id: 'inc-vectis', name: 'Vectis', slot: 'Primary', type: 'Sniper Rifle' },
+                    { id: 'inc-stug', name: 'Stug', slot: 'Secondary', type: 'Blob Launcher' },
+                    { id: 'inc-ballistica', name: 'Ballistica', slot: 'Secondary', type: 'Crossbow' },
+                    { id: 'inc-destreza', name: 'Destreza', slot: 'Melee', type: 'Rapier' },
+                    { id: 'inc-obex', name: 'Obex', slot: 'Melee', type: 'Sparring' }
+                ]
+            },
+            {
+                week: 'Week 1',
+                dates: 'Jan 4 – Jan 11, 2027',
+                startUtc: '2027-01-04T00:00:00Z',
+                items: [
+                    { id: 'inc-braton', name: 'Braton', slot: 'Primary', type: 'Auto Rifle' },
+                    { id: 'inc-lato', name: 'Lato', slot: 'Secondary', type: 'Semi-Auto Pistol' },
+                    { id: 'inc-skana', name: 'Skana', slot: 'Melee', type: 'Sword' },
+                    { id: 'inc-paris', name: 'Paris', slot: 'Primary', type: 'Bow' },
+                    { id: 'inc-kunai', name: 'Kunai', slot: 'Secondary', type: 'Thrown' }
+                ]
+            }
+        ];
+
+        function renderIncarnons() {
+            const container = document.getElementById('incarnon-weeks');
+            if (!container) return;
+
+            const baseStart = Date.parse(INCARNON_ROTATION[0].startUtc);
+            const weekMs = 7 * 24 * 60 * 60 * 1000;
+            const now = Date.now();
+            const currentIdx = now >= baseStart
+                ? Math.floor((now - baseStart) / weekMs) % INCARNON_ROTATION.length
+                : 0;
+
+            container.innerHTML = INCARNON_ROTATION.map((group, idx) => {
+                const isCurrent = idx === currentIdx;
+                const badge = isCurrent ? '<span class="current-badge">Current</span>' : '';
+                const listItems = group.items.map(item => {
+                    const slotClass = item.slot.toLowerCase();
+                    return `
+                        <li class="mod-item incarnon-item" onclick="toggleIncarnonRow(this, event)">
+                            <div class="incarnon-checks">
+                                <label class="check-pill" onclick="event.stopPropagation()">
+                                    <input type="checkbox" id="${item.id}" data-role="acquired" onchange="onIncarnonCheck(this)">
+                                    <span>Acquired</span>
+                                </label>
+                                <label class="check-pill installed" onclick="event.stopPropagation()">
+                                    <input type="checkbox" id="${item.id}-installed" data-role="installed" onchange="onIncarnonCheck(this)">
+                                    <span>Installed</span>
+                                </label>
+                            </div>
+                            <div class="mod-info">
+                                <span class="mod-name">${item.name} Incarnon Genesis</span>
+                                <span class="mod-meta">${item.type}</span>
+                                <span class="tag ${slotClass}">${item.slot}</span>
+                            </div>
+                        </li>
+                    `;
+                }).join('');
+
+                return `
+                    <section class="category${isCurrent ? ' current-week' : ''}">
+                        <div class="category-header">
+                            <h2 class="category-title">${group.week}${badge}</h2>
+                            <span class="category-source">${group.dates} (00:00 UTC)</span>
+                        </div>
+                        <ul class="mod-list">
+                            ${listItems}
+                        </ul>
+                    </section>
+                `;
+            }).join('');
+        }
+
+        const MOD_DETAILS = {
+            // Galvanized Mods
+            'galv-chamber': {
+                name: 'Galvanized Chamber',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 16,
+                rank: 'Rank 10 / 10',
+                effect: '+80% Multishot. On Kill: +30% Multishot for 20s. Stacks up to 5x (+230% total Multishot).'
+            },
+            'galv-hell': {
+                name: 'Galvanized Hell',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 16,
+                rank: 'Rank 10 / 10',
+                effect: '+110% Multishot. On Kill: +30% Multishot for 20s. Stacks up to 4x (+230% total Multishot).'
+            },
+            'galv-diffusion': {
+                name: 'Galvanized Diffusion',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 14,
+                rank: 'Rank 10 / 10',
+                effect: '+110% Multishot. On Kill: +30% Multishot for 20s. Stacks up to 4x (+230% total Multishot).'
+            },
+            'galv-aptitude': {
+                name: 'Galvanized Aptitude',
+                polarity: 'Vazarin (D)',
+                symbol: '◆',
+                drain: 12,
+                rank: 'Rank 10 / 10',
+                effect: '+80% Status Chance. On Kill: +40% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x (+80% per status).'
+            },
+            'galv-savvy': {
+                name: 'Galvanized Savvy',
+                polarity: 'Vazarin (D)',
+                symbol: '◆',
+                drain: 12,
+                rank: 'Rank 10 / 10',
+                effect: '+80% Status Chance. On Kill: +40% Direct Damage per Status Type affecting the target for 20s. Stacks up to 2x (+80% per status).'
+            },
+            'galv-shot': {
+                name: 'Galvanized Shot',
+                polarity: 'Vazarin (D)',
+                symbol: '◆',
+                drain: 12,
+                rank: 'Rank 10 / 10',
+                effect: '+80% Status Chance. On Kill: +40% Direct Damage per Status Type affecting the target for 20s. Stacks up to 3x (+120% per status).'
+            },
+            'galv-steel': {
+                name: 'Galvanized Steel',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 14,
+                rank: 'Rank 10 / 10',
+                effect: '+110% Critical Chance (x2 for Heavy Attacks). On Melee Kill: +30% Critical Damage for 20s. Stacks up to 4x (+120% CD).'
+            },
+            'galv-elementalist': {
+                name: 'Galvanized Elementalist',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 14,
+                rank: 'Rank 10 / 10',
+                effect: '+80% Status Damage. On Melee Kill: +30% Status Chance for 20s. Stacks up to 4x (+120% SC).'
+            },
+
+            // Corrupted Warframe Mods
+            'corr-blind-rage': {
+                name: 'Blind Rage',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 16,
+                rank: 'Rank 10 / 10',
+                effect: '+99% Ability Strength, -55% Ability Efficiency.'
+            },
+            'corr-transient': {
+                name: 'Transient Fortitude',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 16,
+                rank: 'Rank 10 / 10',
+                effect: '+55% Ability Strength, -27.5% Ability Duration.'
+            },
+            'corr-narrow': {
+                name: 'Narrow Minded',
+                polarity: 'Vazarin (D)',
+                symbol: '◆',
+                drain: 16,
+                rank: 'Rank 10 / 10',
+                effect: '+99% Ability Duration, -66% Ability Range.'
+            },
+            'corr-overextended': {
+                name: 'Overextended',
+                polarity: 'Vazarin (D)',
+                symbol: '◆',
+                drain: 11,
+                rank: 'Rank 5 / 5',
+                effect: '+90% Ability Range, -60% Ability Strength.'
+            },
+            'corr-fleeting': {
+                name: 'Fleeting Expertise',
+                polarity: 'Naramon (—)',
+                symbol: '▬',
+                drain: 11,
+                rank: 'Rank 5 / 5',
+                effect: '+60% Ability Efficiency, -60% Ability Duration.'
+            },
+            'corr-catalyzing': {
+                name: 'Catalyzing Shields',
+                polarity: 'Vazarin (D)',
+                symbol: '◆',
+                drain: 11,
+                rank: 'Rank 3 / 3',
+                effect: '-80% Max Shields. Sets full Shield Gate invulnerability duration (1.33s) regardless of max shield value.'
+            },
+
+            // Corrupted Weapon Mods
+            'corr-crit-delay': {
+                name: 'Critical Delay',
+                polarity: 'Naramon (—)',
+                symbol: '▬',
+                drain: 9,
+                rank: 'Rank 5 / 5',
+                effect: '+200% Critical Chance, -20% Fire Rate (x2 penalty for Bows).'
+            },
+            'corr-crit-decel': {
+                name: 'Critical Deceleration',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 9,
+                rank: 'Rank 5 / 5',
+                effect: '+200% Critical Chance, -20% Fire Rate.'
+            },
+            'corr-creeping': {
+                name: 'Creeping Bullseye',
+                polarity: 'Naramon (—)',
+                symbol: '▬',
+                drain: 9,
+                rank: 'Rank 5 / 5',
+                effect: '+200% Critical Chance, -20% Fire Rate.'
+            },
+            'corr-vile-accel': {
+                name: 'Vile Acceleration',
+                polarity: 'Naramon (—)',
+                symbol: '▬',
+                drain: 9,
+                rank: 'Rank 5 / 5',
+                effect: '+90% Fire Rate (x2 for Bows), -15% Damage.'
+            },
+
+            // 60/60 Toxin
+            '6060-malignant': {
+                name: 'Malignant Force',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Toxin Damage, +60% Status Chance.'
+            },
+            '6060-toxic-barrage': {
+                name: 'Toxic Barrage',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Toxin Damage, +60% Status Chance.'
+            },
+            '6060-pestilence': {
+                name: 'Pistol Pestilence',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Toxin Damage, +60% Status Chance.'
+            },
+            '6060-virulent': {
+                name: 'Virulent Scourge',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Toxin Damage, +60% Status Chance.'
+            },
+
+            // 60/60 Heat
+            '6060-thermite': {
+                name: 'Thermite Rounds',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Heat Damage, +60% Status Chance.'
+            },
+            '6060-scattering': {
+                name: 'Scattering Inferno',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Heat Damage, +60% Status Chance.'
+            },
+            '6060-scorch': {
+                name: 'Scorch',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Heat Damage, +60% Status Chance.'
+            },
+            '6060-volcanic': {
+                name: 'Volcanic Edge',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Heat Damage, +60% Status Chance.'
+            },
+
+            // 60/60 Cold
+            '6060-rime': {
+                name: 'Rime Rounds',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Cold Damage, +60% Status Chance.'
+            },
+            '6060-frigid': {
+                name: 'Frigid Blast',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Cold Damage, +60% Status Chance.'
+            },
+            '6060-frostbite': {
+                name: 'Frostbite',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Cold Damage, +60% Status Chance.'
+            },
+            '6060-vicious': {
+                name: 'Vicious Frost',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Cold Damage, +60% Status Chance.'
+            },
+
+            // 60/60 Electricity
+            '6060-high-voltage': {
+                name: 'High Voltage',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Electricity Damage, +60% Status Chance.'
+            },
+            '6060-shell-shock': {
+                name: 'Shell Shock',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Electricity Damage, +60% Status Chance.'
+            },
+            '6060-jolt': {
+                name: 'Jolt',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Electricity Damage, +60% Status Chance.'
+            },
+            '6060-voltaic': {
+                name: 'Voltaic Strike',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 7,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Electricity Damage, +60% Status Chance.'
+            },
+
+            // Nightmare Mods
+            'nm-lethal': {
+                name: 'Lethal Torrent',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 11,
+                rank: 'Rank 5 / 5',
+                effect: '+60% Fire Rate, +60% Multishot.'
+            },
+            'nm-animal': {
+                name: 'Animal Instinct',
+                polarity: 'Naramon (—)',
+                symbol: '▬',
+                drain: 11,
+                rank: 'Rank 5 / 5',
+                effect: '+30m Loot Radar, +18m Enemy Radar (Primed version: +55m / +33m, 16 drain).'
+            },
+            'nm-constitution': {
+                name: 'Constitution',
+                polarity: 'Naramon (—)',
+                symbol: '▬',
+                drain: 13,
+                rank: 'Rank 3 / 3',
+                effect: '+40% Faster Knockdown Recovery, +28% Ability Duration.'
+            },
+            'nm-blaze': {
+                name: 'Blaze',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 9,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Base Damage, +60% Heat Damage.'
+            },
+            'nm-hammer': {
+                name: 'Hammer Shot',
+                polarity: 'Vazarin (D)',
+                symbol: '◆',
+                drain: 9,
+                rank: 'Rank 3 / 3',
+                effect: '+60% Critical Damage, +80% Status Chance.'
+            },
+
+            // Survivability & Utility
+            'util-adaptation': {
+                name: 'Adaptation',
+                polarity: 'Vazarin (D)',
+                symbol: '◆',
+                drain: 12,
+                rank: 'Rank 10 / 10',
+                effect: 'When Damaged: +10% Resistance to that Damage Type for 20s. Stacks up to 90%.'
+            },
+            'util-rolling-guard': {
+                name: 'Rolling Guard',
+                polarity: 'Vazarin (D)',
+                symbol: '◆',
+                drain: 12,
+                rank: 'Rank 10 / 10',
+                effect: 'On Dodge: Become invulnerable for 3s and remove all Status Effects. 7s cooldown.'
+            },
+            'util-hunter-munitions': {
+                name: 'Hunter Munitions',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 9,
+                rank: 'Rank 5 / 5',
+                effect: '+30% chance to apply Slash Status on Critical Hit (bypasses armor).'
+            },
+            'util-condition-overload': {
+                name: 'Condition Overload',
+                polarity: 'Madurai (V)',
+                symbol: '▲',
+                drain: 15,
+                rank: 'Rank 5 / 5',
+                effect: '+80% Melee Damage per Status Type affecting the target.'
+            },
+            'util-augur-secrets': {
+                name: 'Augur Secrets',
+                polarity: 'Naramon (—)',
+                symbol: '▬',
+                drain: 7,
+                rank: 'Rank 5 / 5',
+                effect: '+24% Ability Strength. Set Bonus: 40% Energy spent on abilities is converted to Shields.'
+            },
+            'util-augur-message': {
+                name: 'Augur Message',
+                polarity: 'Naramon (—)',
+                symbol: '▬',
+                drain: 7,
+                rank: 'Rank 5 / 5',
+                effect: '+24% Ability Duration. Set Bonus: 40% Energy spent on abilities is converted to Shields.'
+            }
+        };
+
+        const tooltip = document.getElementById('mod-tooltip');
+
+        function attachTooltips() {
+            document.querySelectorAll('#tab-mods .mod-item').forEach(item => {
+                const cb = item.querySelector('input[type="checkbox"]');
+                const data = cb ? MOD_DETAILS[cb.id] : null;
+                if (!data) return;
+
+                item.addEventListener('mouseenter', (e) => {
+                    document.getElementById('tt-name').textContent = data.name;
+                    document.getElementById('tt-pol-symbol').textContent = data.symbol;
+                    document.getElementById('tt-drain').textContent = data.drain;
+                    document.getElementById('tt-rank').textContent = data.rank;
+                    document.getElementById('tt-effect').textContent = data.effect;
+                    document.getElementById('tt-pol-name').textContent = `Polarity: ${data.polarity}`;
+                    document.getElementById('tt-pol-halved').textContent = `Matching Slot: ${Math.ceil(data.drain / 2)}`;
+
+                    tooltip.classList.add('visible');
+                    positionTooltip(e);
+                });
+
+                item.addEventListener('mousemove', positionTooltip);
+
+                item.addEventListener('mouseleave', () => {
+                    tooltip.classList.remove('visible');
+                });
+            });
+        }
+
+        function positionTooltip(e) {
+            const pad = 16;
+            const ttRect = tooltip.getBoundingClientRect();
+            const ttWidth = ttRect.width || 310;
+            const ttHeight = ttRect.height || 150;
+
+            let left = e.clientX + pad;
+            let top = e.clientY + pad;
+
+            if (left + ttWidth > window.innerWidth - 10) {
+                left = e.clientX - ttWidth - pad;
+            }
+            if (top + ttHeight > window.innerHeight - 10) {
+                top = e.clientY - ttHeight - pad;
+            }
+            if (left < 10) left = 10;
+            if (top < 10) top = 10;
+
+            tooltip.style.left = `${left}px`;
+            tooltip.style.top = `${top}px`;
+        }
+
+        function switchTab(tabId, btnElement) {
+            tooltip.classList.remove('visible');
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            btnElement.classList.add('active');
+        }
+
+        function loadState() {
+            let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+            if (!saved) {
+                saved = JSON.parse(localStorage.getItem(LEGACY_KEY) || '{}');
+                if (Object.keys(saved).length > 0) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+                }
+            }
+
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                if (saved[cb.id]) {
+                    cb.checked = true;
+                }
+            });
+            document.querySelectorAll('.mod-item').forEach(item => {
+                const cbs = Array.from(item.querySelectorAll('input[type="checkbox"]'));
+                const allChecked = cbs.length > 0 && cbs.every(cb => cb.checked);
+                item.classList.toggle('checked', allChecked);
+            });
+            updateAllProgress();
+        }
+
+        function onIncarnonCheck(cb) {
+            const item = cb.closest('.mod-item');
+            const cbs = Array.from(item.querySelectorAll('input[type="checkbox"]'));
+            const allChecked = cbs.length > 0 && cbs.every(c => c.checked);
+            item.classList.toggle('checked', allChecked);
+
+            if (hideState.incarnons && allChecked) {
+                item.style.display = 'none';
+            }
+
+            saveState();
+            updateSectionProgress('incarnons');
+        }
+
+        function toggleIncarnonRow(liElement, e) {
+            if (e && e.target.closest('label')) return;
+            const acqCb = liElement.querySelector('input[data-role="acquired"]');
+            if (!acqCb) return;
+            acqCb.checked = !acqCb.checked;
+            onIncarnonCheck(acqCb);
+        }
+
+        function saveState() {
+            const state = {};
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                if (cb.checked) state[cb.id] = true;
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function toggleItem(liElement) {
+            const cb = liElement.querySelector('input[type="checkbox"]');
+            if (window.event && window.event.target !== cb) {
+                cb.checked = !cb.checked;
+            }
+            liElement.classList.toggle('checked', cb.checked);
+
+            const tabContainer = liElement.closest('.tab-content');
+            const section = tabContainer.id.replace('tab-', '');
+            if (hideState[section] && cb.checked) {
+                liElement.style.display = 'none';
+                tooltip.classList.remove('visible');
+            }
+
+            saveState();
+            updateSectionProgress(section);
+        }
+
+        function updateSectionProgress(section) {
+            const container = document.getElementById(`tab-${section}`);
+            if (section === 'incarnons') {
+                const total = container.querySelectorAll('.mod-item').length;
+                const acquired = container.querySelectorAll('input[data-role="acquired"]:checked').length;
+                const installed = container.querySelectorAll('input[data-role="installed"]:checked').length;
+                const pct = total === 0 ? 0 : Math.round(((acquired + installed) / (total * 2)) * 100);
+                document.getElementById('progress-text-incarnons').textContent =
+                    `Acquired: ${acquired}/${total} • Installed: ${installed}/${total} (${pct}%)`;
+                document.getElementById('progress-bar-incarnons').style.width = `${pct}%`;
+                return;
+            }
+            const total = container.querySelectorAll('input[type="checkbox"]').length;
+            const checked = container.querySelectorAll('input[type="checkbox"]:checked').length;
+            const pct = total === 0 ? 0 : Math.round((checked / total) * 100);
+            document.getElementById(`progress-text-${section}`).textContent = `${checked} / ${total} (${pct}%)`;
+            document.getElementById(`progress-bar-${section}`).style.width = `${pct}%`;
+        }
+
+        function updateAllProgress() {
+            ['mods', 'daily', 'weekly', 'incarnons'].forEach(updateSectionProgress);
+        }
+
+        function toggleHide(section) {
+            hideState[section] = !hideState[section];
+            const btn = document.getElementById(`hide-btn-${section}`);
+            btn.textContent = hideState[section] ? 'Show Completed' : 'Hide Completed';
+
+            const container = document.getElementById(`tab-${section}`);
+            container.querySelectorAll('.mod-item').forEach(item => {
+                const cbs = Array.from(item.querySelectorAll('input[type="checkbox"]'));
+                const allChecked = cbs.length > 0 && cbs.every(cb => cb.checked);
+                item.style.display = (hideState[section] && allChecked) ? 'none' : 'flex';
+            });
+        }
+
+        function resetSection(section, confirmMsg) {
+            if (!confirm(confirmMsg)) return;
+            const container = document.getElementById(`tab-${section}`);
+            container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+                const item = cb.closest('.mod-item');
+                item.classList.remove('checked');
+                item.style.display = 'flex';
+            });
+            hideState[section] = false;
+            document.getElementById(`hide-btn-${section}`).textContent = 'Hide Completed';
+            saveState();
+            updateSectionProgress(section);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderIncarnons();
+            loadState();
+            attachTooltips();
+        });
+    </script>
+</body>
+</html>
