@@ -1866,12 +1866,38 @@
                     <span class="pulse-summary-text" id="search-pulses-text">0 / 5 Used (5 remaining)</span>
                 </div>
                 <ul class="mod-list">
-                    <li class="mod-item" onclick="toggleItem(this)">
-                        <input type="checkbox" id="wk-hex-calendar">
+                    <li class="mod-item" id="wk-hex-calendar-row" style="cursor: default;">
                         <div class="mod-info">
                             <span class="mod-name">1999 Hex Calendar Tasks (Höllvania PC)</span>
+                            <span class="tag pulse-cost" id="hex-cal-count">0 / 6 Done</span>
                             <span class="mod-meta">Seasonal Overrides, Archon Shards, Arcanes &amp; Hex Standing</span>
                             <span class="tag">1999</span>
+                            <div class="pulse-runs">
+                                <label class="pulse-pill" onclick="event.stopPropagation()">
+                                    <input type="checkbox" id="wk-hex-cal-1" data-hex-cal onchange="onHexCalendarChange()">
+                                    <span>Task 1</span>
+                                </label>
+                                <label class="pulse-pill" onclick="event.stopPropagation()">
+                                    <input type="checkbox" id="wk-hex-cal-2" data-hex-cal onchange="onHexCalendarChange()">
+                                    <span>Task 2</span>
+                                </label>
+                                <label class="pulse-pill" onclick="event.stopPropagation()">
+                                    <input type="checkbox" id="wk-hex-cal-3" data-hex-cal onchange="onHexCalendarChange()">
+                                    <span>Task 3</span>
+                                </label>
+                                <label class="pulse-pill" onclick="event.stopPropagation()">
+                                    <input type="checkbox" id="wk-hex-cal-4" data-hex-cal onchange="onHexCalendarChange()">
+                                    <span>Task 4</span>
+                                </label>
+                                <label class="pulse-pill" onclick="event.stopPropagation()">
+                                    <input type="checkbox" id="wk-hex-cal-5" data-hex-cal onchange="onHexCalendarChange()">
+                                    <span>Task 5</span>
+                                </label>
+                                <label class="pulse-pill" onclick="event.stopPropagation()">
+                                    <input type="checkbox" id="wk-hex-cal-6" data-hex-cal onchange="onHexCalendarChange()">
+                                    <span>Task 6</span>
+                                </label>
+                            </div>
                         </div>
                     </li>
                     <li class="mod-item" data-pulse-item="eda" onclick="togglePulseRow(this, event)">
@@ -2723,7 +2749,36 @@
                 item.classList.toggle('checked', allChecked);
             });
             updateSearchPulses();
+            updateHexCalendar();
             updateAllProgress();
+        }
+
+        function updateHexCalendar() {
+            const cbs = Array.from(document.querySelectorAll('#tab-weekly input[data-hex-cal]'));
+            if (cbs.length === 0) return;
+            let done = 0;
+            cbs.forEach(cb => {
+                if (cb.checked) done++;
+                const pill = cb.closest('.pulse-pill');
+                if (pill) pill.classList.toggle('checked-pulse', cb.checked);
+            });
+            const countEl = document.getElementById('hex-cal-count');
+            if (countEl) countEl.textContent = `${done} / ${cbs.length} Done`;
+
+            const row = document.getElementById('wk-hex-calendar-row');
+            if (row) {
+                const allDone = done === cbs.length;
+                row.classList.toggle('checked', allDone);
+                if (hideState.weekly) {
+                    row.style.display = allDone ? 'none' : 'flex';
+                }
+            }
+        }
+
+        function onHexCalendarChange() {
+            updateHexCalendar();
+            saveState();
+            updateSectionProgress('weekly');
         }
 
         const MAX_SEARCH_PULSES = 5;
@@ -2936,7 +2991,10 @@
             });
             hideState[section] = false;
             document.getElementById(`hide-btn-${section}`).textContent = 'Hide Completed';
-            if (section === 'weekly') updateSearchPulses();
+            if (section === 'weekly') {
+                updateSearchPulses();
+                updateHexCalendar();
+            }
             saveState();
             updateSectionProgress(section);
         }
