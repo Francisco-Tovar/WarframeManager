@@ -889,6 +889,268 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        /* ==================== SEARCH PULSES (WEEKLY) ==================== */
+        .pulse-tracker-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding: 0.7rem 1.25rem;
+            background: rgba(0, 210, 255, 0.05);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .pulse-tracker-label {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .pulse-pips {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .pulse-pip {
+            width: 18px;
+            height: 10px;
+            border-radius: 3px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s;
+        }
+
+        .pulse-pip.used-eda {
+            background-color: #f87171;
+            border-color: #f87171;
+            box-shadow: 0 0 8px rgba(248, 113, 113, 0.45);
+        }
+
+        .pulse-pip.used-eta {
+            background-color: var(--accent-purple);
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 8px rgba(168, 85, 247, 0.45);
+        }
+
+        .pulse-pip.used-netracell {
+            background-color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 8px rgba(0, 210, 255, 0.45);
+        }
+
+        .pulse-summary-text {
+            font-size: 0.82rem;
+            color: var(--accent-gold);
+            font-weight: 700;
+        }
+
+        .pulse-runs {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.45rem;
+            margin-top: 0.4rem;
+            width: 100%;
+        }
+
+        .pulse-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.78rem;
+            color: var(--text-main);
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 0.2rem 0.5rem;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s;
+        }
+
+        .pulse-pill:hover:not(.disabled-pulse) {
+            border-color: var(--accent-cyan);
+        }
+
+        .pulse-pill.checked-pulse {
+            border-color: rgba(16, 185, 129, 0.6);
+            background-color: rgba(16, 185, 129, 0.12);
+            color: #86efac;
+        }
+
+        .pulse-pill.disabled-pulse {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .pulse-pill input[type="checkbox"] {
+            margin-right: 0;
+            width: 14px;
+            height: 14px;
+        }
+
+        .pulse-pill input[type="checkbox"]:checked::after {
+            font-size: 10px;
+            left: 1px;
+            top: -2px;
+        }
+
+        .mod-item.pulse-disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .tag.pulse-cost {
+            color: var(--accent-gold);
+            border-color: rgba(212, 175, 55, 0.4);
+            background-color: rgba(212, 175, 55, 0.1);
+            margin-left: 0;
+        }
+
+        /* ==================== DAILY REP RANK BADGES ==================== */
+        .rep-rank-badge {
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 0.12rem 0.5rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-tertiary);
+            color: var(--accent-cyan);
+            white-space: nowrap;
+        }
+
+        .rep-rank-badge.max-rank {
+            color: var(--accent-gold);
+            border-color: rgba(212, 175, 55, 0.45);
+            background-color: rgba(212, 175, 55, 0.12);
+        }
+
+        .rep-rank-badge.hostile-rank {
+            color: #f87171;
+            border-color: rgba(248, 113, 113, 0.4);
+            background-color: rgba(248, 113, 113, 0.1);
+        }
+
+        /* ==================== SYNDICATES TAB ==================== */
+        .syn-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+            padding: 0.75rem 1.25rem;
+            border-bottom: 1px solid rgba(45, 55, 72, 0.4);
+        }
+
+        .syn-row:last-child {
+            border-bottom: none;
+        }
+
+        .syn-row.is-max {
+            background: rgba(212, 175, 55, 0.04);
+        }
+
+        .syn-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+            min-width: 220px;
+            flex: 1;
+        }
+
+        .syn-name-line {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .syn-name {
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .syn-loc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .syn-controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .syn-rank-select {
+            background-color: var(--bg-tertiary);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 0.3rem 0.55rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .syn-rank-select:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        .syn-standing-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            min-width: 195px;
+        }
+
+        .syn-standing-row {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .syn-standing-input {
+            width: 88px;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 0.22rem 0.45rem;
+            font-size: 0.82rem;
+            outline: none;
+        }
+
+        .syn-standing-input:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        .syn-bar-bg {
+            width: 100%;
+            height: 6px;
+            background-color: var(--bg-tertiary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .syn-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--success));
+            transition: width 0.2s ease;
+        }
+
+        .syn-row.is-max .syn-bar-fill {
+            background: linear-gradient(90deg, var(--accent-gold), #fde047);
+        }
     </style>
 </head>
 <body>
@@ -904,6 +1166,7 @@
         <nav class="tabs">
             <button class="tab-btn active" onclick="switchTab('mods', this)">Essential Mods</button>
             <button class="tab-btn" onclick="switchTab('daily', this)">Daily Reputation</button>
+            <button class="tab-btn" onclick="switchTab('syndicates', this)">Syndicates</button>
             <button class="tab-btn" onclick="switchTab('weekly', this)">Weekly Tasks</button>
             <button class="tab-btn" onclick="switchTab('incarnons', this)">Incarnon Genesis</button>
             <button class="tab-btn" onclick="switchTab('warframes', this)">Warframes (66)</button>
@@ -1381,6 +1644,7 @@
                         <input type="checkbox" id="rep-hex">
                         <div class="mod-info">
                             <span class="mod-name">The Hex (Höllvania — 1999)</span>
+                            <span class="rep-rank-badge" data-rep-badge="hex"></span>
                             <span class="mod-meta">Bounties &amp; Hex Treasures — Arcanes, Cyte-09, Reconifex/Vesper</span>
                             <span class="tag standing">Daily Cap</span>
                         </div>
@@ -1389,6 +1653,7 @@
                         <input type="checkbox" id="rep-cavia">
                         <div class="mod-info">
                             <span class="mod-name">The Cavia (Sanctum Anatomica — Deimos)</span>
+                            <span class="rep-rank-badge" data-rep-badge="cavia"></span>
                             <span class="mod-meta">Bounties &amp; Voca — Melee Arcanes, Dante, Qorvex</span>
                             <span class="tag standing">Daily Cap</span>
                         </div>
@@ -1397,6 +1662,7 @@
                         <input type="checkbox" id="rep-holdfasts">
                         <div class="mod-info">
                             <span class="mod-name">The Holdfasts (Chrysalith — Zariman)</span>
+                            <span class="rep-rank-badge" data-rep-badge="holdfasts"></span>
                             <span class="mod-meta">Bounties &amp; Voidplumes — Molt Augmented, Incarnon Weapons</span>
                             <span class="tag standing">Daily Cap</span>
                         </div>
@@ -1405,6 +1671,7 @@
                         <input type="checkbox" id="rep-kahls">
                         <div class="mod-info">
                             <span class="mod-name">Kahl's Garrison (Drifter's Camp)</span>
+                            <span class="rep-rank-badge" data-rep-badge="kahls"></span>
                             <span class="mod-meta">Stock via Break Narmer — Archon Mods &amp; Styanax</span>
                             <span class="tag standing">Weekly Stock</span>
                         </div>
@@ -1423,6 +1690,7 @@
                         <input type="checkbox" id="rep-ostron">
                         <div class="mod-info">
                             <span class="mod-name">Ostron (Cetus — Earth)</span>
+                            <span class="rep-rank-badge" data-rep-badge="ostron"></span>
                             <span class="mod-meta">Bounties, Conservation, Fishing — Zaws &amp; Exodia Arcanes</span>
                             <span class="tag standing">Daily Cap</span>
                         </div>
@@ -1431,6 +1699,7 @@
                         <input type="checkbox" id="rep-quills">
                         <div class="mod-info">
                             <span class="mod-name">The Quills (Cetus — Onkko)</span>
+                            <span class="rep-rank-badge" data-rep-badge="quills"></span>
                             <span class="mod-meta">Sentient Cores / Eidolons — Operator Amps &amp; Magus Arcanes</span>
                             <span class="tag standing">Daily Cap</span>
                         </div>
@@ -1439,6 +1708,7 @@
                         <input type="checkbox" id="rep-solaris">
                         <div class="mod-info">
                             <span class="mod-name">Solaris United (Fortuna — Venus)</span>
+                            <span class="rep-rank-badge" data-rep-badge="solaris"></span>
                             <span class="mod-meta">Bounties, Debt-Bonds, Conservation — Kitguns &amp; Gravimag</span>
                             <span class="tag standing">Daily Cap</span>
                         </div>
@@ -1447,6 +1717,7 @@
                         <input type="checkbox" id="rep-vox">
                         <div class="mod-info">
                             <span class="mod-name">Vox Solaris (Fortuna — Little Duck)</span>
+                            <span class="rep-rank-badge" data-rep-badge="vox"></span>
                             <span class="mod-meta">Toroids / Profit-Taker — Best Amp Parts (777 / 177) &amp; Baruuk/Hildryn</span>
                             <span class="tag standing">Daily Cap</span>
                         </div>
@@ -1455,6 +1726,7 @@
                         <input type="checkbox" id="rep-entrati">
                         <div class="mod-info">
                             <span class="mod-name">Entrati (Necralisk — Deimos)</span>
+                            <span class="rep-rank-badge" data-rep-badge="entrati"></span>
                             <span class="mod-meta">Mother Tokens — Helminth Segment, Vulpaphyla, Lavos/Xaku</span>
                             <span class="tag standing">Daily Cap</span>
                         </div>
@@ -1463,6 +1735,7 @@
                         <input type="checkbox" id="rep-necraloid">
                         <div class="mod-info">
                             <span class="mod-name">Necraloid (Necralisk — Loid)</span>
+                            <span class="rep-rank-badge" data-rep-badge="necraloid"></span>
                             <span class="mod-meta">Orokin Matrices (Isolation Vaults) — Necramechs &amp; Archguns</span>
                             <span class="tag standing">Daily Cap</span>
                         </div>
@@ -1481,6 +1754,7 @@
                         <input type="checkbox" id="rep-relay-pledge">
                         <div class="mod-info">
                             <span class="mod-name">Primary Relay Syndicates (Pledge + Medallions)</span>
+                            <span class="rep-rank-badge" data-rep-badge="relay"></span>
                             <span class="mod-meta">Augment Mods, Relic Packs (20k standing), Weapon Parts</span>
                             <span class="tag standing">Daily Cap</span>
                         </div>
@@ -1489,6 +1763,7 @@
                         <input type="checkbox" id="rep-simaris">
                         <div class="mod-info">
                             <span class="mod-name">Cephalon Simaris (Daily Synthesis Target)</span>
+                            <span class="rep-rank-badge" data-rep-badge="simaris"></span>
                             <span class="mod-meta">Companion Mods, Simulacrum Key, Health/Energy Conversion</span>
                             <span class="tag standing">Daily Cap</span>
                         </div>
@@ -1577,6 +1852,19 @@
                     <h2 class="category-title">Archon Shards &amp; High-End Weekly Missions</h2>
                     <span class="category-source">Sanctum Anatomica, 1999 &amp; Kahl</span>
                 </div>
+                <div class="pulse-tracker-bar" id="search-pulses-bar">
+                    <div class="pulse-tracker-label">
+                        <span>Weekly Search Pulses:</span>
+                        <div class="pulse-pips" id="search-pulses-pips">
+                            <span class="pulse-pip"></span>
+                            <span class="pulse-pip"></span>
+                            <span class="pulse-pip"></span>
+                            <span class="pulse-pip"></span>
+                            <span class="pulse-pip"></span>
+                        </div>
+                    </div>
+                    <span class="pulse-summary-text" id="search-pulses-text">0 / 5 Used (5 remaining)</span>
+                </div>
                 <ul class="mod-list">
                     <li class="mod-item" onclick="toggleItem(this)">
                         <input type="checkbox" id="wk-hex-calendar">
@@ -1586,20 +1874,52 @@
                             <span class="tag">1999</span>
                         </div>
                     </li>
-                    <li class="mod-item" onclick="toggleItem(this)">
-                        <input type="checkbox" id="wk-eda">
+                    <li class="mod-item" data-pulse-item="eda" onclick="togglePulseRow(this, event)">
+                        <input type="checkbox" id="wk-eda" data-pulse-cost="2" data-pulse-type="eda" onchange="onSearchPulseChange(this)">
                         <div class="mod-info">
                             <span class="mod-name">Elite Deep Archimedea (EDA — Necralisk)</span>
-                            <span class="mod-meta">Uses 2 Netracell Search Pulses — Up to 5x Tauforged/Shard &amp; Melee Arcane rolls</span>
+                            <span class="tag pulse-cost">2 / 5 Pulses</span>
+                            <span class="mod-meta">Up to 5x Tauforged/Shard &amp; Melee Arcane rolls</span>
                             <span class="tag sp">Endgame</span>
                         </div>
                     </li>
-                    <li class="mod-item" onclick="toggleItem(this)">
-                        <input type="checkbox" id="wk-netracells">
+                    <li class="mod-item" data-pulse-item="eta" onclick="togglePulseRow(this, event)">
+                        <input type="checkbox" id="wk-eta" data-pulse-cost="2" data-pulse-type="eta" onchange="onSearchPulseChange(this)">
                         <div class="mod-info">
-                            <span class="mod-name">Netracells (Remaining 3 Search Pulses)</span>
-                            <span class="mod-meta">Sanctum Anatomica — Archon Shards &amp; Melee Crescendo/Duplicate</span>
+                            <span class="mod-name">Elite Temporal Archimedea (ETA — Höllvania 1999)</span>
+                            <span class="tag pulse-cost">2 / 5 Pulses</span>
+                            <span class="mod-meta">Peely Pix, Archon Shards, 1999 Arcanes &amp; Omni Forma</span>
+                            <span class="tag sp">1999</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" data-pulse-group="netracells" style="cursor: default;">
+                        <div class="mod-info">
+                            <span class="mod-name">Netracells (Sanctum Anatomica)</span>
+                            <span class="tag pulse-cost">1 Pulse / Run</span>
+                            <span class="mod-meta">Archon Shards &amp; Melee Crescendo/Duplicate</span>
                             <span class="tag">Deimos</span>
+                            <div class="pulse-runs">
+                                <label class="pulse-pill" onclick="event.stopPropagation()">
+                                    <input type="checkbox" id="wk-netracell-1" data-pulse-cost="1" data-pulse-type="netracell" onchange="onSearchPulseChange(this)">
+                                    <span>Run 1</span>
+                                </label>
+                                <label class="pulse-pill" onclick="event.stopPropagation()">
+                                    <input type="checkbox" id="wk-netracell-2" data-pulse-cost="1" data-pulse-type="netracell" onchange="onSearchPulseChange(this)">
+                                    <span>Run 2</span>
+                                </label>
+                                <label class="pulse-pill" onclick="event.stopPropagation()">
+                                    <input type="checkbox" id="wk-netracell-3" data-pulse-cost="1" data-pulse-type="netracell" onchange="onSearchPulseChange(this)">
+                                    <span>Run 3</span>
+                                </label>
+                                <label class="pulse-pill" onclick="event.stopPropagation()">
+                                    <input type="checkbox" id="wk-netracell-4" data-pulse-cost="1" data-pulse-type="netracell" onchange="onSearchPulseChange(this)">
+                                    <span>Run 4</span>
+                                </label>
+                                <label class="pulse-pill" onclick="event.stopPropagation()">
+                                    <input type="checkbox" id="wk-netracell-5" data-pulse-cost="1" data-pulse-type="netracell" onchange="onSearchPulseChange(this)">
+                                    <span>Run 5</span>
+                                </label>
+                            </div>
                         </div>
                     </li>
                     <li class="mod-item" onclick="toggleItem(this)">
@@ -1726,6 +2046,24 @@
             </div>
 
             <div class="wf-grid" id="warframe-grid"></div>
+        </div>
+
+        <!-- ==================== TAB 6: SYNDICATES ==================== -->
+        <div id="tab-syndicates" class="tab-content">
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span>Syndicate Ranks &amp; Reputation Progress</span>
+                    <span id="progress-text-syndicates">0 / 0 Max Rank (0%)</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-bar-syndicates"></div>
+                </div>
+                <div class="controls">
+                    <button class="action-btn" onclick="resetSyndicates()">Reset Syndicate Progress</button>
+                </div>
+            </div>
+
+            <div id="syndicates-container"></div>
         </div>
     </div>
 
@@ -2379,11 +2717,102 @@
                 }
             });
             document.querySelectorAll('.mod-item').forEach(item => {
+                if (item.dataset.pulseGroup) return;
                 const cbs = Array.from(item.querySelectorAll('input[type="checkbox"]'));
                 const allChecked = cbs.length > 0 && cbs.every(cb => cb.checked);
                 item.classList.toggle('checked', allChecked);
             });
+            updateSearchPulses();
             updateAllProgress();
+        }
+
+        const MAX_SEARCH_PULSES = 5;
+
+        function getPulseUsed() {
+            let used = 0;
+            document.querySelectorAll('#tab-weekly input[data-pulse-cost]:checked').forEach(cb => {
+                used += parseInt(cb.dataset.pulseCost, 10) || 0;
+            });
+            return used;
+        }
+
+        function updateSearchPulses() {
+            const pulseCbs = Array.from(document.querySelectorAll('#tab-weekly input[data-pulse-cost]'));
+            if (pulseCbs.length === 0) return;
+
+            let used = 0;
+            const pipClasses = [];
+            pulseCbs.forEach(cb => {
+                if (cb.checked) {
+                    const cost = parseInt(cb.dataset.pulseCost, 10) || 1;
+                    used += cost;
+                    const type = cb.dataset.pulseType || 'netracell';
+                    for (let i = 0; i < cost; i++) pipClasses.push(`used-${type}`);
+                }
+            });
+
+            const remaining = Math.max(0, MAX_SEARCH_PULSES - used);
+
+            // Update 5 visual pips
+            const pips = document.querySelectorAll('#search-pulses-pips .pulse-pip');
+            pips.forEach((pip, idx) => {
+                pip.className = 'pulse-pip' + (pipClasses[idx] ? ` ${pipClasses[idx]}` : '');
+            });
+
+            const textEl = document.getElementById('search-pulses-text');
+            if (textEl) {
+                textEl.textContent = `${used} / ${MAX_SEARCH_PULSES} Used (${remaining} remaining)`;
+            }
+
+            // Enable/disable unchecked pulse checkboxes based on remaining budget
+            pulseCbs.forEach(cb => {
+                const cost = parseInt(cb.dataset.pulseCost, 10) || 1;
+                const shouldDisable = !cb.checked && cost > remaining;
+                cb.disabled = shouldDisable;
+
+                const pill = cb.closest('.pulse-pill');
+                if (pill) {
+                    pill.classList.toggle('checked-pulse', cb.checked);
+                    pill.classList.toggle('disabled-pulse', shouldDisable);
+                } else {
+                    const row = cb.closest('.mod-item');
+                    if (row) {
+                        row.classList.toggle('checked', cb.checked);
+                        row.classList.toggle('pulse-disabled', shouldDisable);
+                    }
+                }
+            });
+
+            const netraRow = document.querySelector('#tab-weekly .mod-item[data-pulse-group="netracells"]');
+            if (netraRow) {
+                const allSpent = used >= MAX_SEARCH_PULSES;
+                netraRow.classList.toggle('checked', allSpent);
+                if (hideState.weekly) {
+                    netraRow.style.display = allSpent ? 'none' : 'flex';
+                }
+            }
+        }
+
+        function onSearchPulseChange(cb) {
+            const used = getPulseUsed();
+            if (cb.checked && used > MAX_SEARCH_PULSES) {
+                cb.checked = false;
+                return;
+            }
+            updateSearchPulses();
+            if (hideState.weekly && cb.checked && !cb.closest('.pulse-pill')) {
+                cb.closest('.mod-item').style.display = 'none';
+            }
+            saveState();
+            updateSectionProgress('weekly');
+        }
+
+        function togglePulseRow(liElement, e) {
+            const cb = liElement.querySelector('input[type="checkbox"]');
+            if (!cb || cb.disabled) return;
+            if (e && e.target === cb) return;
+            cb.checked = !cb.checked;
+            onSearchPulseChange(cb);
         }
 
         function onIncarnonCheck(cb) {
@@ -2446,6 +2875,25 @@
                 document.getElementById('progress-bar-incarnons').style.width = `${pct}%`;
                 return;
             }
+            if (section === 'weekly') {
+                const items = Array.from(container.querySelectorAll('.mod-item'));
+                const total = items.length;
+                const usedPulses = getPulseUsed();
+                let checked = 0;
+                items.forEach(item => {
+                    if (item.dataset.pulseGroup === 'netracells') {
+                        if (usedPulses >= MAX_SEARCH_PULSES) checked++;
+                    } else {
+                        const cbs = Array.from(item.querySelectorAll('input[type="checkbox"]'));
+                        if (cbs.length > 0 && cbs.every(cb => cb.checked)) checked++;
+                    }
+                });
+                const pct = total === 0 ? 0 : Math.round((checked / total) * 100);
+                document.getElementById('progress-text-weekly').textContent =
+                    `${checked} / ${total} (${pct}%) • Pulses: ${usedPulses}/${MAX_SEARCH_PULSES}`;
+                document.getElementById('progress-bar-weekly').style.width = `${pct}%`;
+                return;
+            }
             const total = container.querySelectorAll('input[type="checkbox"]').length;
             const checked = container.querySelectorAll('input[type="checkbox"]:checked').length;
             const pct = total === 0 ? 0 : Math.round((checked / total) * 100);
@@ -2463,10 +2911,16 @@
             btn.textContent = hideState[section] ? 'Show Completed' : 'Hide Completed';
 
             const container = document.getElementById(`tab-${section}`);
+            const usedPulses = section === 'weekly' ? getPulseUsed() : 0;
             container.querySelectorAll('.mod-item').forEach(item => {
-                const cbs = Array.from(item.querySelectorAll('input[type="checkbox"]'));
-                const allChecked = cbs.length > 0 && cbs.every(cb => cb.checked);
-                item.style.display = (hideState[section] && allChecked) ? 'none' : 'flex';
+                let isDone;
+                if (item.dataset.pulseGroup === 'netracells') {
+                    isDone = usedPulses >= MAX_SEARCH_PULSES;
+                } else {
+                    const cbs = Array.from(item.querySelectorAll('input[type="checkbox"]'));
+                    isDone = cbs.length > 0 && cbs.every(cb => cb.checked);
+                }
+                item.style.display = (hideState[section] && isDone) ? 'none' : 'flex';
             });
         }
 
@@ -2475,12 +2929,14 @@
             const container = document.getElementById(`tab-${section}`);
             container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
                 cb.checked = false;
+                cb.disabled = false;
                 const item = cb.closest('.mod-item');
-                item.classList.remove('checked');
+                item.classList.remove('checked', 'pulse-disabled');
                 item.style.display = 'flex';
             });
             hideState[section] = false;
             document.getElementById(`hide-btn-${section}`).textContent = 'Hide Completed';
+            if (section === 'weekly') updateSearchPulses();
             saveState();
             updateSectionProgress(section);
         }
@@ -2805,8 +3261,258 @@
             updateCollapseAllBtn();
         }
 
+        // ==================== SYNDICATES & REPUTATION TRACKER ====================
+        const SYNDICATES_STORAGE_KEY = 'wf_syndicates_v1';
+        const RANK_STANDING_CAPS = {
+            '-2': 44000,
+            '-1': 22000,
+            '0': 5000,
+            '1': 22000,
+            '2': 44000,
+            '3': 70000,
+            '4': 99000,
+            '5': 132000
+        };
+
+        const SYNDICATE_GROUPS = [
+            {
+                title: 'Endgame Hubs & Late-Story Syndicates',
+                source: 'Höllvania, Sanctum Anatomica, Zariman & Drifter Camp',
+                items: [
+                    { id: 'hex', name: 'The Hex', loc: 'Höllvania — 1999', minRank: 0, maxRank: 5, defaultRank: 5 },
+                    { id: 'cavia', name: 'The Cavia', loc: 'Sanctum Anatomica — Deimos', minRank: 0, maxRank: 5, defaultRank: 0 },
+                    { id: 'holdfasts', name: 'The Holdfasts', loc: 'Chrysalith — Zariman', minRank: 0, maxRank: 5, defaultRank: 0 },
+                    { id: 'kahls', name: "Kahl's Garrison", loc: "Drifter's Camp (Break Narmer)", minRank: 1, maxRank: 5, defaultRank: 1, noStanding: true }
+                ]
+            },
+            {
+                title: 'Open World Syndicates',
+                source: 'Cetus, Fortuna & Necralisk',
+                items: [
+                    { id: 'ostron', name: 'Ostron', loc: 'Cetus — Earth', minRank: 0, maxRank: 5, defaultRank: 0 },
+                    { id: 'quills', name: 'The Quills', loc: 'Cetus — Onkko', minRank: 0, maxRank: 5, defaultRank: 0 },
+                    { id: 'solaris', name: 'Solaris United', loc: 'Fortuna — Venus', minRank: 0, maxRank: 5, defaultRank: 0 },
+                    { id: 'vox', name: 'Vox Solaris', loc: 'Fortuna — Little Duck', minRank: 0, maxRank: 5, defaultRank: 0 },
+                    { id: 'entrati', name: 'Entrati', loc: 'Necralisk — Deimos', minRank: 0, maxRank: 5, defaultRank: 0 },
+                    { id: 'necraloid', name: 'Necraloid', loc: 'Necralisk — Loid', minRank: 0, maxRank: 3, defaultRank: 0 }
+                ]
+            },
+            {
+                title: 'Primary Relay Syndicates',
+                source: 'Pledge Standing & Medallions (Rank -2 to 5)',
+                items: [
+                    { id: 'steel-meridian', name: 'Steel Meridian', loc: 'Relay — Allied: Red Veil', minRank: -2, maxRank: 5, defaultRank: 0, isRelay: true },
+                    { id: 'arbiters', name: 'Arbiters of Hexis', loc: 'Relay — Allied: Cephalon Suda', minRank: -2, maxRank: 5, defaultRank: 0, isRelay: true },
+                    { id: 'suda', name: 'Cephalon Suda', loc: 'Relay — Allied: Arbiters of Hexis', minRank: -2, maxRank: 5, defaultRank: 0, isRelay: true },
+                    { id: 'perrin', name: 'The Perrin Sequence', loc: 'Relay — Allied: New Loka', minRank: -2, maxRank: 5, defaultRank: 0, isRelay: true },
+                    { id: 'red-veil', name: 'Red Veil', loc: 'Relay — Allied: Steel Meridian', minRank: -2, maxRank: 5, defaultRank: 0, isRelay: true },
+                    { id: 'new-loka', name: 'New Loka', loc: 'Relay — Allied: The Perrin Sequence', minRank: -2, maxRank: 5, defaultRank: 0, isRelay: true }
+                ]
+            },
+            {
+                title: 'Neutral Syndicates',
+                source: 'Daily Synthesis Target',
+                items: [
+                    { id: 'simaris', name: 'Cephalon Simaris', loc: 'Sanctuary — Any Relay', noRank: true, fixedCap: 125000 }
+                ]
+            }
+        ];
+
+        const ALL_SYNDICATES = SYNDICATE_GROUPS.flatMap(g => g.items);
+        let syndicateState = {};
+
+        function loadSyndicateState() {
+            const saved = JSON.parse(localStorage.getItem(SYNDICATES_STORAGE_KEY) || '{}');
+            syndicateState = {};
+            ALL_SYNDICATES.forEach(s => {
+                const entry = saved[s.id];
+                syndicateState[s.id] = {
+                    rank: (entry && typeof entry.rank === 'number') ? entry.rank : (s.defaultRank ?? 0),
+                    standing: (entry && typeof entry.standing === 'number') ? entry.standing : 0
+                };
+            });
+        }
+
+        function saveSyndicateState() {
+            localStorage.setItem(SYNDICATES_STORAGE_KEY, JSON.stringify(syndicateState));
+        }
+
+        function getSyndicateCap(syn, rank) {
+            if (syn.fixedCap) return syn.fixedCap;
+            if (syn.noStanding) return 0;
+            return RANK_STANDING_CAPS[String(rank)] || 132000;
+        }
+
+        function formatCompactStanding(n) {
+            if (n >= 1000) return `${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}k`;
+            return String(n);
+        }
+
+        function renderSyndicates() {
+            const container = document.getElementById('syndicates-container');
+            if (!container) return;
+
+            container.innerHTML = SYNDICATE_GROUPS.map(group => {
+                const rows = group.items.map(syn => {
+                    const st = syndicateState[syn.id];
+                    const isMax = !syn.noRank && st.rank >= syn.maxRank;
+                    const cap = getSyndicateCap(syn, st.rank);
+                    const pct = cap > 0 ? Math.min(100, Math.round((st.standing / cap) * 100)) : (isMax ? 100 : 0);
+
+                    let rankControl = '';
+                    if (!syn.noRank) {
+                        const options = [];
+                        for (let r = syn.minRank; r <= syn.maxRank; r++) {
+                            const label = r === syn.maxRank ? `Rank ${r} (Max)` : `Rank ${r}`;
+                            options.push(`<option value="${r}" ${st.rank === r ? 'selected' : ''}>${label}</option>`);
+                        }
+                        rankControl = `<select class="syn-rank-select" onchange="onSyndicateRankChange('${syn.id}', this.value)">${options.join('')}</select>`;
+                    }
+
+                    let standingControl = '';
+                    if (!syn.noStanding) {
+                        standingControl = `
+                            <div class="syn-standing-wrap">
+                                <div class="syn-standing-row">
+                                    <input type="number" class="syn-standing-input" min="0" max="${cap}" step="500"
+                                           value="${st.standing}"
+                                           onchange="onSyndicateStandingChange('${syn.id}', this.value)">
+                                    <span>/ ${cap.toLocaleString()}</span>
+                                </div>
+                                <div class="syn-bar-bg">
+                                    <div class="syn-bar-fill" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    const statusBadge = isMax
+                        ? '<span class="rep-rank-badge max-rank">★ MAX</span>'
+                        : (!syn.noRank && st.rank < 0
+                            ? `<span class="rep-rank-badge hostile-rank">Rank ${st.rank}</span>`
+                            : (!syn.noRank ? `<span class="rep-rank-badge">Rank ${st.rank}/${syn.maxRank}</span>` : ''));
+
+                    return `
+                        <div class="syn-row${isMax ? ' is-max' : ''}">
+                            <div class="syn-info">
+                                <div class="syn-name-line">
+                                    <span class="syn-name">${syn.name}</span>
+                                    ${statusBadge}
+                                </div>
+                                <span class="syn-loc">${syn.loc}</span>
+                            </div>
+                            <div class="syn-controls">
+                                ${rankControl}
+                                ${standingControl}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <section class="category">
+                        <div class="category-header">
+                            <h2 class="category-title">${group.title}</h2>
+                            <span class="category-source">${group.source}</span>
+                        </div>
+                        <div>${rows}</div>
+                    </section>
+                `;
+            }).join('');
+
+            updateSyndicateSummary();
+            updateDailyRepBadges();
+        }
+
+        function updateSyndicateSummary() {
+            const rankable = ALL_SYNDICATES.filter(s => !s.noRank && !s.isRelay);
+            const maxed = rankable.filter(s => syndicateState[s.id].rank >= s.maxRank).length;
+            const relayMaxed = ALL_SYNDICATES.filter(s => s.isRelay && syndicateState[s.id].rank >= s.maxRank).length;
+            const pct = rankable.length === 0 ? 0 : Math.round((maxed / rankable.length) * 100);
+            const textEl = document.getElementById('progress-text-syndicates');
+            const barEl = document.getElementById('progress-bar-syndicates');
+            if (textEl) textEl.textContent = `Hub & Open World Maxed: ${maxed}/${rankable.length} (${pct}%) • Relay Maxed: ${relayMaxed}/6`;
+            if (barEl) barEl.style.width = `${pct}%`;
+        }
+
+        function updateDailyRepBadges() {
+            document.querySelectorAll('#tab-daily [data-rep-badge]').forEach(badge => {
+                const key = badge.dataset.repBadge;
+                badge.classList.remove('max-rank', 'hostile-rank');
+
+                if (key === 'relay') {
+                    const relays = ALL_SYNDICATES.filter(s => s.isRelay);
+                    const maxed = relays.filter(s => syndicateState[s.id].rank >= s.maxRank);
+                    const positive = relays.filter(s => syndicateState[s.id].rank > 0);
+                    if (maxed.length > 0) {
+                        badge.textContent = `${maxed.length}/6 Rank 5 ★`;
+                        badge.classList.add('max-rank');
+                    } else if (positive.length > 0) {
+                        badge.textContent = `${positive.length} Positive`;
+                    } else {
+                        badge.textContent = '0/6 Rank 5';
+                    }
+                    return;
+                }
+
+                const syn = ALL_SYNDICATES.find(s => s.id === key);
+                if (!syn) return;
+                const st = syndicateState[syn.id];
+
+                if (syn.noRank) {
+                    const cap = getSyndicateCap(syn, 0);
+                    badge.textContent = `${formatCompactStanding(st.standing)} / ${formatCompactStanding(cap)}`;
+                    if (st.standing >= cap) badge.classList.add('max-rank');
+                    return;
+                }
+
+                if (st.rank >= syn.maxRank) {
+                    badge.textContent = `Rank ${st.rank}/${syn.maxRank} ★ MAX`;
+                    badge.classList.add('max-rank');
+                } else {
+                    const cap = getSyndicateCap(syn, st.rank);
+                    const standingPart = (!syn.noStanding && st.standing > 0)
+                        ? ` • ${formatCompactStanding(st.standing)}/${formatCompactStanding(cap)}`
+                        : '';
+                    badge.textContent = `Rank ${st.rank}/${syn.maxRank}${standingPart}`;
+                }
+            });
+        }
+
+        function onSyndicateRankChange(id, value) {
+            const syn = ALL_SYNDICATES.find(s => s.id === id);
+            if (!syn) return;
+            const rank = parseInt(value, 10);
+            const cap = getSyndicateCap(syn, rank);
+            syndicateState[id].rank = rank;
+            if (cap > 0 && syndicateState[id].standing > cap) {
+                syndicateState[id].standing = cap;
+            }
+            saveSyndicateState();
+            renderSyndicates();
+        }
+
+        function onSyndicateStandingChange(id, value) {
+            const syn = ALL_SYNDICATES.find(s => s.id === id);
+            if (!syn) return;
+            const cap = getSyndicateCap(syn, syndicateState[id].rank);
+            const num = Math.max(0, Math.min(cap, parseInt(value, 10) || 0));
+            syndicateState[id].standing = num;
+            saveSyndicateState();
+            renderSyndicates();
+        }
+
+        function resetSyndicates() {
+            if (!confirm('Reset all Syndicate ranks and standing progress?')) return;
+            localStorage.removeItem(SYNDICATES_STORAGE_KEY);
+            loadSyndicateState();
+            renderSyndicates();
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             renderIncarnons();
+            loadSyndicateState();
+            renderSyndicates();
             loadState();
             attachTooltips();
             initWarframesTracker();
