@@ -1216,4 +1216,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initWarframesTracker();
     initCollapsibles();
     initBackupModal();
+    if (typeof initAlecaFrameSync === 'function') {
+        initAlecaFrameSync();
+    }
 });

@@ -12,6 +12,9 @@
             <h1>Warframe Endgame &amp; Routine Tracker</h1>
             <p class="subtitle">Hover any mod for Max Rank stats, Polarity &amp; Drain &bull; Auto-saves to localStorage</p>
             <div class="header-actions">
+                <button class="action-btn aleca-btn" onclick="openAlecaModal()">Sync AlecaFrame</button>
+                <button class="action-btn aleca-refresh-btn" id="aleca-quick-refresh-btn" onclick="refreshLinkedAlecaFile(false)" style="display:none;" title="Re-read linked lastData.dat now">&#8635; Refresh</button>
+                <span class="aleca-header-pill" id="aleca-header-pill" onclick="openAlecaModal()" style="display:none;" title="Click to open AlecaFrame Sync"></span>
                 <button class="action-btn" id="collapse-all-btn" onclick="toggleCollapseAll()">Collapse All</button>
                 <button class="action-btn" onclick="openBackupModal()">Backup / Restore</button>
             </div>
@@ -1284,10 +1287,76 @@
         </div>
     </div>
 
+    <!-- AlecaFrame Local Sync Modal -->
+    <div id="aleca-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="aleca-modal-title">
+        <div class="modal-dialog aleca-dialog">
+            <div class="modal-header">
+                <h2 id="aleca-modal-title">Sync with AlecaFrame (100% Local)</h2>
+                <button class="modal-close" onclick="closeAlecaModal()" aria-label="Close">&times;</button>
+            </div>
+            <p class="modal-desc">
+                Decrypts AlecaFrame's local <code>lastData.dat</code> snapshot (or a plain Warframe <code>inventory.json</code>) entirely inside your browser. Your data never leaves your PC.
+            </p>
+
+            <div class="aleca-path-bar">
+                <div class="aleca-path-info">
+                    <span class="aleca-path-label">AlecaFrame file path (paste into file picker):</span>
+                    <code class="aleca-path-code">%LOCALAPPDATA%\AlecaFrame\lastData.dat</code>
+                </div>
+                <button class="action-btn" onclick="copyAlecaPath()">Copy Path</button>
+            </div>
+
+            <div id="aleca-linked-bar" class="aleca-linked-bar" style="display:none;">
+                <div class="aleca-linked-info">
+                    <span class="aleca-linked-badge">Linked</span>
+                    <strong id="aleca-linked-name">lastData.dat</strong>
+                </div>
+                <div class="aleca-linked-actions">
+                    <button class="action-btn aleca-btn" onclick="refreshLinkedAlecaFile(false)">&#8635; Refresh Now</button>
+                    <button class="action-btn" onclick="unlinkAlecaFile()">Unlink</button>
+                </div>
+            </div>
+
+            <div id="aleca-dropzone" class="aleca-dropzone">
+                <div class="aleca-dropzone-text">
+                    Drop <strong>lastData.dat</strong> (or <strong>inventory.json</strong>) here
+                </div>
+                <div class="aleca-dropzone-actions">
+                    <button class="action-btn aleca-btn" id="aleca-link-btn" onclick="linkAlecaFile()">Link lastData.dat (Live Refresh)</button>
+                    <label class="action-btn" style="display:inline-flex;align-items:center;cursor:pointer;">
+                        Choose File
+                        <input type="file" id="aleca-file-input" accept=".dat,.json,application/json" style="display:none;">
+                    </label>
+                </div>
+            </div>
+
+            <div class="aleca-options">
+                <div class="aleca-options-title">What to Sync</div>
+                <div class="aleca-options-grid">
+                    <label class="aleca-opt"><input type="checkbox" id="aleca-opt-mods" onchange="onAlecaOptionChange()"> Essential Mods (50)</label>
+                    <label class="aleca-opt"><input type="checkbox" id="aleca-opt-warframes" onchange="onAlecaOptionChange()"> Warframes &amp; Foundry Parts (67)</label>
+                    <label class="aleca-opt"><input type="checkbox" id="aleca-opt-syndicates" onchange="onAlecaOptionChange()"> Syndicates (Rank &amp; Standing)</label>
+                    <label class="aleca-opt"><input type="checkbox" id="aleca-opt-incarnons" onchange="onAlecaOptionChange()"> Incarnon Genesis (Acq / Inst)</label>
+                    <label class="aleca-opt"><input type="checkbox" id="aleca-opt-dailyweekly" onchange="onAlecaOptionChange()"> Daily &amp; Weekly Flags (Caps / Sortie / Kahl)</label>
+                    <label class="aleca-opt"><input type="checkbox" id="aleca-opt-mastered" onchange="onAlecaOptionChange()"> Count mastered / Helminth frames as owned</label>
+                </div>
+                <div class="aleca-options-footer">
+                    <label class="aleca-opt"><input type="checkbox" id="aleca-opt-exact" onchange="onAlecaOptionChange()"> Exact mirror (also uncheck items not in inventory)</label>
+                    <label class="aleca-opt"><input type="checkbox" id="aleca-opt-autowatch" onchange="onAlecaOptionChange()"> Auto-watch linked file every 15s while open</label>
+                </div>
+            </div>
+
+            <div id="aleca-summary-box" class="aleca-summary-box" style="display:none;"></div>
+            <div id="aleca-status" class="modal-status"></div>
+        </div>
+    </div>
+
     <script defer src="js/data/incarnons.js"></script>
     <script defer src="js/data/mods.js"></script>
     <script defer src="js/data/syndicates.js"></script>
     <script defer src="js/data/warframes.js"></script>
+    <script defer src="js/data/alecaframe-mappings.js"></script>
+    <script defer src="js/alecaframe.js"></script>
     <script defer src="js/app.js"></script>
 </body>
 </html>
