@@ -26,6 +26,7 @@ const ALECA_DEFAULT_SETTINGS = {
 };
 
 let alecaFileHandle = null;
+let alecaLocalEndpoint = null;
 let alecaLastModified = 0;
 let alecaLastSize = 0;
 let alecaWatchTimer = null;
@@ -680,10 +681,77 @@ function formatSyncTime(iso) {
     }
 }
 
+function _getLocalAlecaCandidates() {
+    const candidates = [];
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+        candidates.push('/api/alecaframe');
+    }
+    candidates.push('http://127.0.0.1:5500/api/alecaframe');
+    candidates.push('http://127.0.0.1:5501/api/alecaframe');
+    return Array.from(new Set(candidates));
+}
+
+async function detectLocalAlecaServer() {
+    const candidates = _getLocalAlecaCandidates();
+    for (let i = 0; i < candidates.length; i++) {
+        const url = candidates[i];
+        try {
+            const resp = await fetch(`${url}?check=1`, { cache: 'no-store' });
+            if (resp.ok) {
+                const info = await resp.json();
+                if (info && info.ok) {
+                    alecaLocalEndpoint = url;
+                    updateAlecaLinkedUi();
+                    return url;
+                }
+            }
+        } catch {
+            // Try next candidate
+        }
+    }
+    alecaLocalEndpoint = null;
+    return null;
+}
+
+async function fetchFromLocalAlecaServer(isAutoPoll) {
+    const endpoint = alecaLocalEndpoint || await detectLocalAlecaServer();
+    if (!endpoint) return null;
+    try {
+        if (isAutoPoll) {
+            const checkResp = await fetch(`${endpoint}?check=1`, { cache: 'no-store' });
+            if (!checkResp.ok) return false;
+            const info = await checkResp.json();
+            if (info.lastModified === alecaLastModified && info.size === alecaLastSize) {
+                return true;
+            }
+        }
+        const resp = await fetch(endpoint, { cache: 'no-store' });
+        if (!resp.ok) {
+            setAlecaStatus('Local server could not find %LOCALAPPDATA%\\AlecaFrame\\lastData.dat.', 'error');
+            return false;
+        }
+        const buffer = await resp.arrayBuffer();
+        const lastMod = Number(resp.headers.get('X-Aleca-Last-Modified')) || Date.now();
+        const fileSize = Number(resp.headers.get('X-Aleca-File-Size')) || buffer.byteLength;
+        const fakeFile = {
+            name: 'lastData.dat',
+            lastModified: lastMod,
+            size: fileSize,
+            arrayBuffer: async () => buffer
+        };
+        return await processAlecaFile(fakeFile, isAutoPoll ? 'auto-watch' : 'local-sync');
+    } catch (err) {
+        if (!isAutoPoll) {
+            setAlecaStatus(err && err.message ? `Local sync failed: ${err.message}` : 'Local sync failed.', 'error');
+        }
+        return false;
+    }
+}
+
 function updateAlecaHeaderBadge() {
     const meta = loadAlecaMeta();
     const badge = document.getElementById('aleca-header-pill');
-    const quickBtn = document.getElementById('aleca-quick-refresh-btn');
+    const syncBtn = document.getElementById('aleca-sync-btn');
     if (badge) {
         if (meta && meta.syncedAt) {
             const mrText = meta.account && meta.account.mr !== null ? `MR ${meta.account.mr} • ` : '';
@@ -694,9 +762,89 @@ function updateAlecaHeaderBadge() {
             badge.style.display = 'none';
         }
     }
-    if (quickBtn) {
-        quickBtn.style.display = alecaFileHandle ? 'inline-flex' : 'none';
+    if (syncBtn && !syncBtn.dataset.busy) {
+        if (alecaLocalEndpoint || alecaFileHandle) {
+            syncBtn.innerHTML = '&#8635; Sync AlecaFrame';
+            syncBtn.classList.add('is-linked');
+            syncBtn.title = alecaLocalEndpoint
+                ? 'Sync now directly from %LOCALAPPDATA%\\AlecaFrame\\lastData.dat'
+                : `Sync now using linked ${alecaFileHandle.name || 'lastData.dat'} & current settings`;
+        } else {
+            syncBtn.textContent = 'Sync AlecaFrame';
+            syncBtn.classList.remove('is-linked');
+            syncBtn.title = 'Run start.bat (node server.js) for 1-click direct sync from %LOCALAPPDATA%\\AlecaFrame\\lastData.dat';
+        }
     }
+}
+
+let alecaFlashTimer = null;
+
+function clearAlecaSyncFlash() {
+    if (alecaFlashTimer) {
+        clearTimeout(alecaFlashTimer);
+        alecaFlashTimer = null;
+    }
+    const syncBtn = document.getElementById('aleca-sync-btn');
+    if (syncBtn) {
+        delete syncBtn.dataset.busy;
+        syncBtn.disabled = false;
+        syncBtn.classList.remove('is-synced', 'is-error');
+    }
+}
+
+function flashAlecaSyncButton(ok, errorTitle, errorLabel) {
+    const syncBtn = document.getElementById('aleca-sync-btn');
+    if (!syncBtn) return;
+    clearAlecaSyncFlash();
+    syncBtn.dataset.busy = '1';
+    if (ok) {
+        syncBtn.innerHTML = '&#10003; Synced';
+        syncBtn.classList.add('is-synced');
+        alecaFlashTimer = setTimeout(() => {
+            clearAlecaSyncFlash();
+            updateAlecaHeaderBadge();
+        }, 1800);
+    } else {
+        syncBtn.innerHTML = errorLabel ? errorLabel : '&#10005; Sync Failed';
+        syncBtn.classList.add('is-error');
+        if (errorTitle) syncBtn.title = errorTitle;
+        alecaFlashTimer = setTimeout(() => {
+            clearAlecaSyncFlash();
+            updateAlecaHeaderBadge();
+        }, 2500);
+    }
+}
+
+async function quickSyncAlecaFrame() {
+    const syncBtn = document.getElementById('aleca-sync-btn');
+    if (syncBtn) {
+        syncBtn.dataset.busy = '1';
+        syncBtn.disabled = true;
+        syncBtn.textContent = 'Syncing...';
+    }
+
+    // 1. Prefer direct local server sync (reads %LOCALAPPDATA%\AlecaFrame\lastData.dat with zero picker)
+    const localResult = await fetchFromLocalAlecaServer(false);
+    if (localResult !== null) {
+        const statusEl = document.getElementById('aleca-status');
+        flashAlecaSyncButton(localResult, statusEl ? statusEl.textContent : 'Local sync failed');
+        return;
+    }
+
+    // 2. Fallback to linked FileSystemFileHandle (if linked from a non-AppData folder)
+    if (alecaFileHandle) {
+        const ok = await refreshLinkedAlecaFile(false);
+        const statusEl = document.getElementById('aleca-status');
+        flashAlecaSyncButton(ok, statusEl ? statusEl.textContent : 'Sync failed');
+        return;
+    }
+
+    // 3. No local server and no linked handle — do NOT open modal or file picker
+    flashAlecaSyncButton(
+        false,
+        'Run start.bat (node server.js) so Sync reads %LOCALAPPDATA%\\AlecaFrame\\lastData.dat directly without a file picker.',
+        'Start server.js'
+    );
 }
 
 function renderAlecaSummaryBox(summary) {
@@ -744,15 +892,22 @@ function updateAlecaLinkedUi() {
     const linkedBar = document.getElementById('aleca-linked-bar');
     const linkedName = document.getElementById('aleca-linked-name');
     const linkBtn = document.getElementById('aleca-link-btn');
+    const chooseLabel = document.getElementById('aleca-choose-file-label');
     const hasFsApi = typeof window.showOpenFilePicker === 'function';
 
     if (linkBtn) {
         linkBtn.style.display = hasFsApi ? 'inline-flex' : 'none';
-        linkBtn.textContent = alecaFileHandle ? 'Change Linked File' : 'Link lastData.dat (Live Refresh)';
+        linkBtn.textContent = alecaFileHandle ? 'Change Linked File' : 'Link File (Non-AppData)';
+    }
+    if (chooseLabel) {
+        chooseLabel.style.display = 'inline-flex';
     }
 
     if (linkedBar && linkedName) {
-        if (alecaFileHandle) {
+        if (alecaLocalEndpoint) {
+            linkedName.textContent = '%LOCALAPPDATA%\\AlecaFrame\\lastData.dat (Local Server)';
+            linkedBar.style.display = 'flex';
+        } else if (alecaFileHandle) {
             linkedName.textContent = alecaFileHandle.name || 'lastData.dat';
             linkedBar.style.display = 'flex';
         } else {
@@ -760,6 +915,7 @@ function updateAlecaLinkedUi() {
         }
     }
 
+    clearAlecaSyncFlash();
     updateAlecaHeaderBadge();
 }
 
@@ -803,7 +959,7 @@ function onAlecaOptionChange() {
 }
 
 async function processAlecaFile(file, sourceLabel) {
-    if (alecaIsSyncing) return;
+    if (alecaIsSyncing) return false;
     alecaIsSyncing = true;
     try {
         setAlecaStatus(`Decrypting ${file.name}...`, '');
@@ -819,8 +975,10 @@ async function processAlecaFile(file, sourceLabel) {
         renderAlecaSummaryBox(summary);
         const label = sourceLabel ? ` (${sourceLabel})` : '';
         setAlecaStatus(`Synced successfully from ${file.name}${label} at ${formatSyncTime(new Date().toISOString())}!`, 'success');
+        return true;
     } catch (err) {
         setAlecaStatus(err && err.message ? err.message : 'Failed to parse AlecaFrame file.', 'error');
+        return false;
     } finally {
         alecaIsSyncing = false;
     }
@@ -829,7 +987,7 @@ async function processAlecaFile(file, sourceLabel) {
 async function linkAlecaFile() {
     if (typeof window.showOpenFilePicker !== 'function') {
         setAlecaStatus('Live file linking requires Chrome or Edge. Use "Choose File" or drag-and-drop below.', 'error');
-        return;
+        return 'unsupported';
     }
     try {
         const [handle] = await window.showOpenFilePicker({
@@ -842,50 +1000,57 @@ async function linkAlecaFile() {
                 }
             }]
         });
-        if (!handle) return;
+        if (!handle) return false;
         alecaFileHandle = handle;
         await saveStoredFileHandle(handle);
         updateAlecaLinkedUi();
 
         const file = await handle.getFile();
-        await processAlecaFile(file, 'linked');
+        const ok = await processAlecaFile(file, 'linked');
 
         const opts = getAlecaOptionsFromModal();
         if (opts.autoWatch) {
             syncAlecaAutoWatchState(true);
         }
+        return ok;
     } catch (err) {
-        if (err && err.name === 'AbortError') return;
+        if (err && err.name === 'AbortError') return 'aborted';
+        if (err && err.name === 'SecurityError') return 'unsupported';
         setAlecaStatus(err && err.message ? `Could not link file: ${err.message}` : 'Could not link file.', 'error');
+        return false;
     }
 }
 
 async function refreshLinkedAlecaFile(isAutoPoll) {
+    if (alecaLocalEndpoint) {
+        return await fetchFromLocalAlecaServer(isAutoPoll);
+    }
     if (!alecaFileHandle) {
         if (!isAutoPoll) setAlecaStatus('No linked file yet. Click "Link lastData.dat" first.', 'error');
-        return;
+        return false;
     }
     try {
         if (typeof alecaFileHandle.queryPermission === 'function') {
             let perm = await alecaFileHandle.queryPermission({ mode: 'read' });
             if (perm !== 'granted') {
-                if (isAutoPoll) return; // Cannot prompt during background poll
+                if (isAutoPoll) return false; // Cannot prompt during background poll
                 perm = await alecaFileHandle.requestPermission({ mode: 'read' });
                 if (perm !== 'granted') {
                     setAlecaStatus('Read permission was denied for the linked file.', 'error');
-                    return;
+                    return false;
                 }
             }
         }
         const file = await alecaFileHandle.getFile();
         if (isAutoPoll && file.lastModified === alecaLastModified && file.size === alecaLastSize) {
-            return; // File unchanged since last sync
+            return true; // File unchanged since last sync
         }
-        await processAlecaFile(file, isAutoPoll ? 'auto-watch' : 'refreshed');
+        return await processAlecaFile(file, isAutoPoll ? 'auto-watch' : 'refreshed');
     } catch (err) {
         if (!isAutoPoll) {
             setAlecaStatus(err && err.message ? `Refresh failed: ${err.message}` : 'Refresh failed.', 'error');
         }
+        return false;
     }
 }
 
@@ -909,9 +1074,13 @@ function syncAlecaAutoWatchState(enabled) {
         clearInterval(alecaWatchTimer);
         alecaWatchTimer = null;
     }
-    if (enabled && alecaFileHandle) {
+    if (enabled && (alecaLocalEndpoint || alecaFileHandle)) {
         alecaWatchTimer = setInterval(() => {
-            refreshLinkedAlecaFile(true);
+            if (alecaLocalEndpoint) {
+                fetchFromLocalAlecaServer(true);
+            } else {
+                refreshLinkedAlecaFile(true);
+            }
         }, ALECA_WATCH_INTERVAL_MS);
     }
     updateAlecaHeaderBadge();
@@ -966,11 +1135,12 @@ async function initAlecaFrameSync() {
 
     const fileInput = document.getElementById('aleca-file-input');
     if (fileInput) {
-        fileInput.addEventListener('change', (e) => {
+        fileInput.addEventListener('change', async (e) => {
             const file = e.target.files && e.target.files[0];
             if (!file) return;
-            processAlecaFile(file, 'uploaded');
+            const ok = await processAlecaFile(file, 'uploaded');
             fileInput.value = '';
+            flashAlecaSyncButton(ok);
         });
     }
 
@@ -990,10 +1160,35 @@ async function initAlecaFrameSync() {
                 dropzone.classList.remove('dragover');
             });
         });
-        dropzone.addEventListener('drop', (e) => {
+        dropzone.addEventListener('drop', async (e) => {
+            const items = e.dataTransfer && e.dataTransfer.items;
+            if (items && items.length > 0 && typeof items[0].getAsFileSystemHandle === 'function') {
+                try {
+                    const handle = await items[0].getAsFileSystemHandle();
+                    if (handle && handle.kind === 'file') {
+                        alecaFileHandle = handle;
+                        await saveStoredFileHandle(handle);
+                        updateAlecaLinkedUi();
+                        const file = await handle.getFile();
+                        await processAlecaFile(file, 'linked');
+                        if (getAlecaOptionsFromModal().autoWatch) {
+                            syncAlecaAutoWatchState(true);
+                        }
+                        return;
+                    }
+                } catch {
+                    // Fall through to standard file drop
+                }
+            }
             const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
             if (file) processAlecaFile(file, 'dropped');
         });
+    }
+
+    // Check if local server.js is running for 1-click direct sync from %LOCALAPPDATA%\AlecaFrame\lastData.dat
+    const localUrl = await detectLocalAlecaServer();
+    if (localUrl && loadAlecaSettings().autoWatch) {
+        syncAlecaAutoWatchState(true);
     }
 
     // Attempt to restore previously linked FileSystemFileHandle from IndexedDB

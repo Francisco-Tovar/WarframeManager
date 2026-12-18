@@ -12,9 +12,11 @@
             <h1>Warframe Endgame &amp; Routine Tracker</h1>
             <p class="subtitle">Hover any mod for Max Rank stats, Polarity &amp; Drain &bull; Auto-saves to localStorage</p>
             <div class="header-actions">
-                <button class="action-btn aleca-btn" onclick="openAlecaModal()">Sync AlecaFrame</button>
-                <button class="action-btn aleca-refresh-btn" id="aleca-quick-refresh-btn" onclick="refreshLinkedAlecaFile(false)" style="display:none;" title="Re-read linked lastData.dat now">&#8635; Refresh</button>
-                <span class="aleca-header-pill" id="aleca-header-pill" onclick="openAlecaModal()" style="display:none;" title="Click to open AlecaFrame Sync"></span>
+                <div class="aleca-btn-group">
+                    <button class="action-btn aleca-btn aleca-sync-main" id="aleca-sync-btn" onclick="quickSyncAlecaFrame()" title="Sync with AlecaFrame">Sync AlecaFrame</button>
+                    <button class="action-btn aleca-btn aleca-cog-btn" id="aleca-settings-btn" onclick="openAlecaModal()" title="AlecaFrame Sync Options" aria-label="AlecaFrame Sync Options">&#9881;</button>
+                </div>
+                <span class="aleca-header-pill" id="aleca-header-pill" style="display:none;"></span>
                 <button class="action-btn" id="collapse-all-btn" onclick="toggleCollapseAll()">Collapse All</button>
                 <button class="action-btn" onclick="openBackupModal()">Backup / Restore</button>
             </div>
@@ -1323,7 +1325,7 @@
                 </div>
                 <div class="aleca-dropzone-actions">
                     <button class="action-btn aleca-btn" id="aleca-link-btn" onclick="linkAlecaFile()">Link lastData.dat (Live Refresh)</button>
-                    <label class="action-btn" style="display:inline-flex;align-items:center;cursor:pointer;">
+                    <label class="action-btn" id="aleca-choose-file-label" style="display:inline-flex;align-items:center;cursor:pointer;">
                         Choose File
                         <input type="file" id="aleca-file-input" accept=".dat,.json,application/json" style="display:none;">
                     </label>
@@ -1356,7 +1358,7 @@
     <script defer src="js/data/syndicates.js"></script>
     <script defer src="js/data/warframes.js"></script>
     <script defer src="js/data/alecaframe-mappings.js"></script>
-    <script defer src="js/alecaframe.js"></script>
+    <script defer src="js/alecaframe.js?v=4"></script>
     <script defer src="js/app.js"></script>
 </body>
 </html>

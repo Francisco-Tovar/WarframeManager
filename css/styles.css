@@ -1299,6 +1299,11 @@ input[type="checkbox"]:checked::after {
 }
 
 /* ==================== ALECAFRAME SYNC MODAL & HEADER CONTROLS ==================== */
+.aleca-btn-group {
+    display: inline-flex;
+    align-items: stretch;
+}
+
 .aleca-btn {
     border-color: rgba(0, 210, 255, 0.55);
     color: var(--accent-cyan);
@@ -1311,16 +1316,45 @@ input[type="checkbox"]:checked::after {
     color: #fff;
 }
 
-.aleca-refresh-btn {
-    border-color: rgba(16, 185, 129, 0.5);
+.aleca-sync-main {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.aleca-sync-main.is-linked {
+    border-color: rgba(16, 185, 129, 0.55);
     color: #6ee7b7;
     background-color: rgba(16, 185, 129, 0.1);
 }
 
-.aleca-refresh-btn:hover {
-    background-color: rgba(16, 185, 129, 0.2);
+.aleca-sync-main.is-linked:hover {
+    background-color: rgba(16, 185, 129, 0.22);
     border-color: var(--success);
     color: #fff;
+}
+
+.aleca-sync-main.is-synced {
+    border-color: var(--success);
+    background-color: rgba(16, 185, 129, 0.28);
+    color: #fff;
+}
+
+.aleca-sync-main.is-error {
+    border-color: #f87171;
+    background-color: rgba(248, 113, 113, 0.2);
+    color: #fecaca;
+}
+
+.aleca-cog-btn {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    border-left: none;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.95rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .aleca-header-pill {
@@ -1333,13 +1367,8 @@ input[type="checkbox"]:checked::after {
     background-color: rgba(16, 185, 129, 0.12);
     border: 1px solid rgba(16, 185, 129, 0.4);
     color: #a7f3d0;
-    cursor: pointer;
-    transition: all 0.15s;
-}
-
-.aleca-header-pill:hover {
-    background-color: rgba(16, 185, 129, 0.22);
-    border-color: var(--success);
+    cursor: default;
+    user-select: none;
 }
 
 .aleca-live-dot {
