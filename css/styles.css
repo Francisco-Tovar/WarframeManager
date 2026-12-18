@@ -520,6 +520,20 @@ input[type="checkbox"]:checked::after {
     line-height: 1.45;
 }
 
+.tt-source {
+    margin-top: 0.5rem;
+    padding-top: 0.45rem;
+    border-top: 1px dashed rgba(45, 55, 72, 0.7);
+    font-size: 0.79rem;
+    color: #cbd5e1;
+    line-height: 1.4;
+}
+
+.tt-source strong {
+    color: var(--accent-cyan);
+    font-weight: 700;
+}
+
 .tt-polarity-label {
     margin-top: 0.55rem;
     padding-top: 0.4rem;

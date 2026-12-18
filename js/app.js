@@ -118,6 +118,15 @@ function attachTooltips() {
             document.getElementById('tt-drain').textContent = data.drain;
             document.getElementById('tt-rank').textContent = `Max Rank (${data.rank})`;
             document.getElementById('tt-effect').textContent = data.effect;
+            const sourceEl = document.getElementById('tt-source');
+            if (sourceEl) {
+                if (data.source) {
+                    sourceEl.innerHTML = `<strong>Where to Farm:</strong> ${escapeHtml(data.source)}`;
+                    sourceEl.style.display = 'block';
+                } else {
+                    sourceEl.style.display = 'none';
+                }
+            }
             document.getElementById('tt-pol-name').textContent = `Polarity: ${data.polarity}`;
             document.getElementById('tt-pol-halved').textContent = `Matched Slot: ${Math.ceil(data.drain / 2)}`;
 

@@ -524,6 +524,72 @@
                     </li>
                 </ul>
             </section>
+
+            <!-- 7. Tau Corrosive (Caustic) Mods — Update 45: Tau -->
+            <section class="category">
+                <div class="category-header">
+                    <h2 class="category-title">7. Tau Corrosive (Caustic) Mods</h2>
+                    <span class="category-source">Update 45: Tau &mdash; Sump Enemies on Perita (Silica / Sandstorm Survival)</span>
+                </div>
+                <ul class="mod-list">
+                    <li class="mod-item" onclick="toggleItem(this, event)">
+                        <input type="checkbox" id="tau-caustic-induction">
+                        <div class="mod-info">
+                            <span class="mod-name">Caustic Induction</span>
+                            <span class="mod-meta">+60% Corrosive Damage, +40% Fire Rate (Standalone Corrosive)</span>
+                            <span class="tag tau">Tau &bull; Rifle</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this, event)">
+                        <input type="checkbox" id="tau-caustic-fortuity">
+                        <div class="mod-info">
+                            <span class="mod-name">Caustic Fortuity</span>
+                            <span class="mod-meta">+60% Corrosive Damage, +40% Critical Chance (Standalone Corrosive)</span>
+                            <span class="tag tau">Tau &bull; Pistol</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this, event)">
+                        <input type="checkbox" id="tau-caustic-ruinate">
+                        <div class="mod-info">
+                            <span class="mod-name">Caustic Ruinate</span>
+                            <span class="mod-meta">+60% Corrosive Damage, +40% Critical Damage (Standalone Corrosive)</span>
+                            <span class="tag tau">Tau &bull; Shotgun</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this, event)">
+                        <input type="checkbox" id="tau-caustic-span">
+                        <div class="mod-info">
+                            <span class="mod-name">Caustic Span</span>
+                            <span class="mod-meta">+60% Corrosive Damage, +1 Melee Range (Standalone Corrosive)</span>
+                            <span class="tag tau">Tau &bull; Melee</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this, event)">
+                        <input type="checkbox" id="tau-caustic-bloodlust">
+                        <div class="mod-info">
+                            <span class="mod-name">Caustic Bloodlust</span>
+                            <span class="mod-meta">+60% Corrosive Damage, +10% Attack Speed (Beast Claws)</span>
+                            <span class="tag tau">Tau &bull; Companion</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this, event)">
+                        <input type="checkbox" id="tau-caustic-barillet">
+                        <div class="mod-info">
+                            <span class="mod-name">Caustic Barillet</span>
+                            <span class="mod-meta">+60% Corrosive Damage, +40% Ammo Maximum</span>
+                            <span class="tag tau">Tau &bull; Archgun</span>
+                        </div>
+                    </li>
+                    <li class="mod-item" onclick="toggleItem(this, event)">
+                        <input type="checkbox" id="tau-caustic-severity">
+                        <div class="mod-info">
+                            <span class="mod-name">Caustic Severity</span>
+                            <span class="mod-meta">+60% Corrosive Damage, +40% Melee Damage</span>
+                            <span class="tag tau">Tau &bull; Archmelee</span>
+                        </div>
+                    </li>
+                </ul>
+            </section>
         </div>
 
         <!-- ==================== TAB 2: DAILY REPUTATION ==================== -->
@@ -1255,6 +1321,7 @@
         </div>
         <div class="tt-rank" id="tt-rank">Max Rank (10/10)</div>
         <div class="tt-effect" id="tt-effect">Effect description</div>
+        <div class="tt-source" id="tt-source"></div>
         <div class="tt-polarity-label">
             <span id="tt-pol-name">Polarity: Madurai (V)</span>
             <span id="tt-pol-halved">Halved: 8</span>
@@ -1335,7 +1402,7 @@
             <div class="aleca-options">
                 <div class="aleca-options-title">What to Sync</div>
                 <div class="aleca-options-grid">
-                    <label class="aleca-opt"><input type="checkbox" id="aleca-opt-mods" onchange="onAlecaOptionChange()"> Essential Mods (50)</label>
+                    <label class="aleca-opt"><input type="checkbox" id="aleca-opt-mods" onchange="onAlecaOptionChange()"> Essential Mods (57)</label>
                     <label class="aleca-opt"><input type="checkbox" id="aleca-opt-warframes" onchange="onAlecaOptionChange()"> Warframes &amp; Foundry Parts (67)</label>
                     <label class="aleca-opt"><input type="checkbox" id="aleca-opt-syndicates" onchange="onAlecaOptionChange()"> Syndicates (Rank &amp; Standing)</label>
                     <label class="aleca-opt"><input type="checkbox" id="aleca-opt-incarnons" onchange="onAlecaOptionChange()"> Incarnon Genesis (Acq / Inst)</label>
