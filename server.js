@@ -92,7 +92,7 @@ function handleStatic(req, res, urlObj) {
         const ext = path.extname(filePath).toLowerCase();
         res.writeHead(200, {
             'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-            'Cache-Control': 'no-cache'
+            'Cache-Control': 'no-store'
         });
         res.end(data);
     });
