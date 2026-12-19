@@ -1,6 +1,7 @@
 const STORAGE_KEY = 'warframe_endgame_tracker_v2';
 const LEGACY_KEY = 'warframe_essential_mods_v1';
 const WF_STORAGE_KEY = 'wf_arsenal_tracker_v44_1';
+const COLLAPSED_STORAGE_KEY = 'wf_collapsed_sections_v1';
 const MAX_SEARCH_PULSES = 5;
 
 const hideState = { mods: false, daily: false, weekly: false, incarnons: false };
@@ -9,7 +10,9 @@ const CHECKLIST_CB_SELECTOR = '#tab-mods input[type="checkbox"], #tab-daily inpu
 let wfUserState = safeParseJson(localStorage.getItem(WF_STORAGE_KEY), {});
 let wfCurrentFilter = 'all';
 let wfSearchQuery = '';
-const wfCollapsedFrames = new Set();
+const _savedCollapsed = safeParseJson(localStorage.getItem(COLLAPSED_STORAGE_KEY), {});
+const collapsedSections = new Set(Array.isArray(_savedCollapsed.sections) ? _savedCollapsed.sections : []);
+const wfCollapsedFrames = new Set(Array.isArray(_savedCollapsed.warframes) ? _savedCollapsed.warframes : []);
 let syndicateState = {};
 
 function safeParseJson(raw, fallback) {
@@ -803,6 +806,7 @@ function initWarframesTracker() {
         const name = card.dataset.frameName;
         if (collapsed) wfCollapsedFrames.add(name);
         else wfCollapsedFrames.delete(name);
+        saveCollapsedState();
         updateCollapseAllBtn();
     });
 
@@ -811,6 +815,34 @@ function initWarframesTracker() {
 }
 
 // ==================== COLLAPSIBLE SECTIONS ====================
+function saveCollapsedState() {
+    localStorage.setItem(COLLAPSED_STORAGE_KEY, JSON.stringify({
+        sections: Array.from(collapsedSections),
+        warframes: Array.from(wfCollapsedFrames)
+    }));
+}
+
+function getCategoryCollapseKey(categoryEl) {
+    const tab = categoryEl.closest('.tab-content');
+    const tabId = tab ? tab.id : 'global';
+    const titleEl = categoryEl.querySelector('.category-title');
+    if (!titleEl) return null;
+    const rawTitle = (titleEl.childNodes[0] && titleEl.childNodes[0].nodeType === 3)
+        ? titleEl.childNodes[0].textContent.trim()
+        : titleEl.textContent.replace(/\bCurrent\b/i, '').trim();
+    return `${tabId}::${rawTitle}`;
+}
+
+function applyCollapsedSections(root) {
+    const scope = root || document;
+    scope.querySelectorAll('.category').forEach(cat => {
+        const key = getCategoryCollapseKey(cat);
+        if (key && collapsedSections.has(key)) {
+            cat.classList.add('collapsed');
+        }
+    });
+}
+
 function getActiveSections() {
     const activeTab = document.querySelector('.tab-content.active');
     if (!activeTab) return [];
@@ -837,18 +869,32 @@ function toggleCollapseAll() {
         if (s.classList.contains('wf-card') && s.dataset.frameName) {
             if (shouldCollapse) wfCollapsedFrames.add(s.dataset.frameName);
             else wfCollapsedFrames.delete(s.dataset.frameName);
+        } else if (s.classList.contains('category')) {
+            const key = getCategoryCollapseKey(s);
+            if (key) {
+                if (shouldCollapse) collapsedSections.add(key);
+                else collapsedSections.delete(key);
+            }
         }
     });
+    saveCollapsedState();
     updateCollapseAllBtn();
 }
 
 function initCollapsibles() {
+    applyCollapsedSections(document);
     document.addEventListener('click', (e) => {
         const header = e.target.closest('.category-header');
         if (!header) return;
         const category = header.closest('.category');
         if (!category) return;
-        category.classList.toggle('collapsed');
+        const collapsed = category.classList.toggle('collapsed');
+        const key = getCategoryCollapseKey(category);
+        if (key) {
+            if (collapsed) collapsedSections.add(key);
+            else collapsedSections.delete(key);
+            saveCollapsedState();
+        }
         updateCollapseAllBtn();
     });
     updateCollapseAllBtn();
@@ -958,6 +1004,7 @@ function renderSyndicates() {
         `;
     }).join('');
 
+    applyCollapsedSections(container);
     updateSyndicateSummary();
     updateDailyRepBadges();
 }
