@@ -309,18 +309,19 @@ function updateSearchPulses() {
 
     pulseCbs.forEach(cb => {
         const cost = parseInt(cb.dataset.pulseCost, 10) || 1;
-        const shouldDisable = !cb.checked && cost > remaining;
-        cb.disabled = shouldDisable;
-
         const pill = cb.closest('.pulse-pill');
         if (pill) {
+            const shouldDisable = !cb.checked && cost > remaining;
+            cb.disabled = shouldDisable;
             pill.classList.toggle('checked-pulse', cb.checked);
             pill.classList.toggle('disabled-pulse', shouldDisable);
         } else {
+            // Never disable EDA / ETA — both can be run in the same week
+            cb.disabled = false;
             const row = cb.closest('.mod-item');
             if (row) {
                 row.classList.toggle('checked', cb.checked);
-                row.classList.toggle('pulse-disabled', shouldDisable);
+                row.classList.remove('pulse-disabled');
             }
         }
     });
@@ -336,10 +337,21 @@ function updateSearchPulses() {
 }
 
 function onSearchPulseChange(cb) {
-    const used = getPulseUsed();
+    let used = getPulseUsed();
     if (cb.checked && used > MAX_SEARCH_PULSES) {
-        cb.checked = false;
-        return;
+        if (!cb.closest('.pulse-pill')) {
+            // Checking EDA or ETA frees pulses from trailing Netracell runs automatically
+            const netraCbs = Array.from(document.querySelectorAll('#tab-weekly input[data-pulse-type="netracell"]:checked')).reverse();
+            for (const ncb of netraCbs) {
+                if (used <= MAX_SEARCH_PULSES) break;
+                ncb.checked = false;
+                used -= parseInt(ncb.dataset.pulseCost, 10) || 1;
+            }
+        }
+        if (used > MAX_SEARCH_PULSES) {
+            cb.checked = false;
+            return;
+        }
     }
     updateSearchPulses();
     if (hideState.weekly && cb.checked && !cb.closest('.pulse-pill')) {
