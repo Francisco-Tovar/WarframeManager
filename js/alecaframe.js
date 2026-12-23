@@ -620,13 +620,44 @@ function applyAlecaInventory(inv, options) {
                 summary.dailyWeeklyUpdated++;
             }
         }
-        if (typeof inv.EntratiVaultCountLastPeriod === 'number' && inv.EntratiVaultCountLastPeriod > 0) {
-            const alreadyUsed = (checklistState['wk-eda'] ? 2 : 0) + (checklistState['wk-eta'] ? 2 : 0);
-            const targetNetracells = Math.min(5 - alreadyUsed, inv.EntratiVaultCountLastPeriod);
-            for (let i = 1; i <= targetNetracells; i++) {
-                checklistState[`wk-netracell-${i}`] = true;
+        // Search Pulses (5/week shared across EDA [2], ETA [2], and Netracells [1 each])
+        const hasPulseData = (
+            typeof inv.EntratiVaultCountLastPeriod === 'number' ||
+            typeof inv.EntratiLabConquestCacheScoreMission === 'number' ||
+            typeof inv.EchoesHexConquestCacheScoreMission === 'number'
+        );
+        if (hasPulseData) {
+            const resetRaw = inv.EntratiVaultCountResetDate && inv.EntratiVaultCountResetDate.$date && inv.EntratiVaultCountResetDate.$date.$numberLong;
+            const resetMs = resetRaw ? Number(resetRaw) : 0;
+            const isCurrentWeek = !resetMs || resetMs > Date.now();
+
+            if (isCurrentWeek) {
+                const edaCleared = typeof inv.EntratiLabConquestCacheScoreMission === 'number' && inv.EntratiLabConquestCacheScoreMission > 0;
+                const etaCleared = typeof inv.EchoesHexConquestCacheScoreMission === 'number' && inv.EchoesHexConquestCacheScoreMission > 0;
+
+                if (edaCleared) checklistState['wk-eda'] = true;
+                else if (opts.exactMirror) delete checklistState['wk-eda'];
+
+                if (etaCleared) checklistState['wk-eta'] = true;
+                else if (opts.exactMirror) delete checklistState['wk-eta'];
+
+                const totalPulses = typeof inv.EntratiVaultCountLastPeriod === 'number'
+                    ? Math.max(0, Math.min(5, inv.EntratiVaultCountLastPeriod))
+                    : 0;
+                const archimedeaPulses = (checklistState['wk-eda'] ? 2 : 0) + (checklistState['wk-eta'] ? 2 : 0);
+                const targetNetracells = Math.max(0, Math.min(5 - archimedeaPulses, totalPulses - archimedeaPulses));
+
+                // Recompute netracell run checkboxes cleanly so stale pulses don't block EDA/ETA
+                for (let i = 1; i <= 5; i++) {
+                    delete checklistState[`wk-netracell-${i}`];
+                }
+                for (let i = 1; i <= targetNetracells; i++) {
+                    checklistState[`wk-netracell-${i}`] = true;
+                }
+                if (edaCleared || etaCleared || targetNetracells > 0) {
+                    summary.dailyWeeklyUpdated++;
+                }
             }
-            if (targetNetracells > 0) summary.dailyWeeklyUpdated++;
         }
     }
 
