@@ -237,6 +237,30 @@ const ALECA_MOD_MAP = {
     ],
     "tau-sensate-claws": [
         "/Lotus/Upgrades/Mods/Sentinel/Kubrow/KubrowTauMod"
+    ],
+    "tau-caustic-induction": [
+        "/Lotus/Upgrades/Mods/Rifle/DualStat/CorrosiveFireRateRifleMod"
+    ],
+    "tau-caustic-fortuity": [
+        "/Lotus/Upgrades/Mods/Pistol/DualStat/CorrosiveCritChancePistolMod"
+    ],
+    "tau-caustic-ruinate": [
+        "/Lotus/Upgrades/Mods/Shotgun/DualStat/CorrosiveCritDamageShotgunMod",
+        "/Lotus/Upgrades/Mods/Shotgun/DualStat/CorrosiveCriticalDamageShotgunMod"
+    ],
+    "tau-caustic-span": [
+        "/Lotus/Upgrades/Mods/Melee/DualStat/CorrosiveRangeMeleeMod"
+    ],
+    "tau-caustic-bloodlust": [
+        "/Lotus/Upgrades/Mods/Sentinel/Kubrow/DualStat/KubrowCorrosiveEventMeleeMod"
+    ],
+    "tau-caustic-barillet": [
+        "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingEventCorrosiveAmmoMaxRifleMod",
+        "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingEventCorrosiveMaxAmmoRifleMod",
+        "/Lotus/Upgrades/Mods/Archwing/Rifle/ArchwingCorrosiveAmmoMaxRifleMod"
+    ],
+    "tau-caustic-severity": [
+        "/Lotus/Upgrades/Mods/Archwing/Melee/ArchwingEventCorrosiveMeleeDamageMeleeMod"
     ]
 };
 
