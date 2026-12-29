@@ -1109,11 +1109,12 @@ function resetSyndicates() {
 // ==================== UNIFIED BACKUP / RESTORE MODAL ====================
 function buildFullBackupPayload() {
     return {
-        version: 3,
+        version: 4,
         exportedAt: new Date().toISOString(),
         checklists: getChecklistStateObject(),
         warframes: wfUserState,
-        syndicates: syndicateState
+        syndicates: syndicateState,
+        builds: typeof savedBuilds !== 'undefined' ? savedBuilds : []
     };
 }
 
@@ -1212,6 +1213,11 @@ function applyBackupJson(raw) {
             loadSyndicateState();
             renderSyndicates();
         }
+        if (Array.isArray(parsed.builds) && typeof saveBuildsState === 'function') {
+            localStorage.setItem(BUILDS_STORAGE_KEY, JSON.stringify(parsed.builds));
+            loadBuildsState();
+            renderBuildsTab();
+        }
         setBackupStatus('Full tracker progress imported successfully!', 'success');
         return;
     }
@@ -1282,6 +1288,9 @@ document.addEventListener('DOMContentLoaded', () => {
     loadState();
     attachTooltips();
     initWarframesTracker();
+    if (typeof initBuildsTab === 'function') {
+        initBuildsTab();
+    }
     initCollapsibles();
     initBackupModal();
     if (typeof initAlecaFrameSync === 'function') {

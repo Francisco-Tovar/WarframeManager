@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Warframe Endgame &amp; Routine Tracker</title>
-    <link rel="stylesheet" href="css/styles.css?v=2">
+    <link rel="stylesheet" href="css/styles.css?v=7">
 </head>
 <body>
     <div class="container">
@@ -29,6 +29,7 @@
             <button class="tab-btn" onclick="switchTab('weekly', this)">Weekly Tasks</button>
             <button class="tab-btn" onclick="switchTab('incarnons', this)">Incarnon Genesis</button>
             <button class="tab-btn" id="tab-btn-warframes" onclick="switchTab('warframes', this)">Warframes (67)</button>
+            <button class="tab-btn" id="tab-btn-builds" onclick="switchTab('builds', this)">Builds</button>
         </nav>
 
         <!-- ==================== TAB 1: ESSENTIAL MODS ==================== -->
@@ -1301,6 +1302,36 @@
 
             <div id="syndicates-container"></div>
         </div>
+
+        <!-- ==================== TAB 7: BUILDS / CONFIGURATIONS ==================== -->
+        <div id="tab-builds" class="tab-content">
+            <div class="progress-container">
+                <div class="progress-header">
+                    <span>Saved Builds &amp; Mod Configurations</span>
+                    <span id="builds-total-count">0 saved configurations</span>
+                </div>
+                <div class="wf-controls">
+                    <input type="text" id="builds-search-box" class="wf-search-input" placeholder="Search build, Warframe, weapon, mod, arcane, shard, or creator...">
+                    <div class="wf-filter-group" id="builds-filter-buttons">
+                        <button class="wf-filter-btn active" data-category="all">All</button>
+                        <button class="wf-filter-btn" data-category="Warframe">Warframe</button>
+                        <button class="wf-filter-btn" data-category="Primary">Primary</button>
+                        <button class="wf-filter-btn" data-category="Secondary">Secondary</button>
+                        <button class="wf-filter-btn" data-category="Melee">Melee</button>
+                        <button class="wf-filter-btn" data-category="Companion">Companion</button>
+                        <button class="wf-filter-btn" data-category="Archwing">Archwing</button>
+                        <button class="wf-filter-btn" data-category="Other">Other</button>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button class="action-btn aleca-btn" onclick="openBuildImportModal()">+ Import Build JSON</button>
+                    <button class="action-btn" onclick="openBuildPromptModal()">AI Extraction Prompt</button>
+                    <button class="action-btn" onclick="exportAllBuildsJson()">Export All Builds</button>
+                </div>
+            </div>
+
+            <div id="builds-list"></div>
+        </div>
     </div>
 
     <!-- Warframe Hover Tooltip Container -->
@@ -1420,12 +1451,56 @@
         </div>
     </div>
 
+    <!-- Import / Edit Build JSON Modal -->
+    <div id="build-import-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="build-import-title">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2 id="build-import-title">Import Build Configuration JSON</h2>
+                <button class="modal-close" onclick="closeBuildImportModal()" aria-label="Close">&times;</button>
+            </div>
+            <p class="modal-desc">
+                Paste the JSON returned by your AI agent (single build object or array of builds). Markdown code fences are stripped automatically.
+            </p>
+            <textarea id="build-import-textarea" class="backup-textarea" rows="12" spellcheck="false" placeholder='{"name": "Steel Path Torid", "item": "Torid", "category": "Primary", ...}'></textarea>
+            <div class="modal-actions">
+                <button class="action-btn aleca-btn" id="build-import-submit" onclick="importBuildFromTextarea()">Import Build(s)</button>
+                <button class="action-btn" onclick="openBuildPromptModal()">View AI Prompt</button>
+                <button class="action-btn" onclick="closeBuildImportModal()">Cancel</button>
+            </div>
+            <div id="build-import-status" class="modal-status"></div>
+        </div>
+    </div>
+
+    <!-- AI Extraction Prompt Modal -->
+    <div id="build-prompt-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="build-prompt-title">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2 id="build-prompt-title">AI Agent Build Extraction Prompt</h2>
+                <button class="modal-close" onclick="closeBuildPromptModal()" aria-label="Close">&times;</button>
+            </div>
+            <p class="modal-desc">
+                Optionally paste any website, YouTube, Overframe, or Reddit URL below to embed it directly into the prompt, then copy and paste into any AI agent chat.
+            </p>
+            <div class="build-prompt-url-row">
+                <input type="url" id="build-prompt-url-input" class="wf-search-input" placeholder="Optional: paste any website, video, or guide URL (e.g. https://...)" oninput="updateBuildPromptPreview()">
+                <button class="action-btn" onclick="clearBuildPromptUrl()" title="Clear URL">Clear</button>
+            </div>
+            <textarea id="build-prompt-textarea" class="backup-textarea" rows="13" readonly spellcheck="false"></textarea>
+            <div class="modal-actions">
+                <button class="action-btn aleca-btn" onclick="copyBuildPrompt()">Copy Prompt</button>
+                <button class="action-btn" onclick="closeBuildPromptModal()">Close</button>
+            </div>
+            <div id="build-prompt-status" class="modal-status"></div>
+        </div>
+    </div>
+
     <script defer src="js/data/incarnons.js"></script>
     <script defer src="js/data/mods.js?v=2"></script>
     <script defer src="js/data/syndicates.js"></script>
     <script defer src="js/data/warframes.js"></script>
     <script defer src="js/data/alecaframe-mappings.js?v=2"></script>
     <script defer src="js/alecaframe.js?v=5"></script>
-    <script defer src="js/app.js?v=4"></script>
+    <script defer src="js/builds.js?v=5"></script>
+    <script defer src="js/app.js?v=5"></script>
 </body>
 </html>
