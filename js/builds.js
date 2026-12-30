@@ -795,6 +795,29 @@ function closeBuildPromptModal() {
     if (modal) modal.classList.remove('open');
 }
 
+async function copyAndOpenGemini() {
+    const textarea = document.getElementById('build-prompt-textarea');
+    const status = document.getElementById('build-prompt-status');
+    if (textarea) {
+        try {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                await navigator.clipboard.writeText(textarea.value);
+            } else {
+                textarea.select();
+                document.execCommand('copy');
+            }
+        } catch {
+            textarea.select();
+            document.execCommand('copy');
+        }
+    }
+    if (status) {
+        status.textContent = 'Prompt copied! Opening Gemini — press Ctrl+V and Enter.';
+        status.className = 'modal-status success';
+    }
+    window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+}
+
 function copyBuildPrompt() {
     const textarea = document.getElementById('build-prompt-textarea');
     const status = document.getElementById('build-prompt-status');
