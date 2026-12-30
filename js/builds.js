@@ -93,8 +93,8 @@ Use this exact JSON schema:
   "stance": null,
   "exilus": { "name": "Primed Sure Footed", "rank": 10, "maxRank": 10, "polarity": "Vazarin", "drain": 16, "rarity": "Primed" },
   "mods": [
-    { "name": "Blind Rage", "rank": 10, "maxRank": 10, "polarity": "Madurai", "drain": 16, "rarity": "Rare", "note": "" },
-    { "name": "Riven Mod", "rank": 8, "maxRank": 8, "polarity": "Madurai", "drain": 18, "rarity": "Riven", "note": "+CC +CD +MS -Zoom" }
+    { "name": "Blind Rage", "rank": 10, "maxRank": 10, "polarity": "Madurai", "drain": 16, "rarity": "Rare", "effect": "+99% Ability Strength, -55% Ability Efficiency.", "note": "" },
+    { "name": "Riven Mod", "rank": 8, "maxRank": 8, "polarity": "Madurai", "drain": 18, "rarity": "Riven", "effect": "+CC +CD +MS -Zoom", "note": "+CC +CD +MS -Zoom" }
   ],
   "arcanes": [
     { "name": "Molt Augmented", "rank": 5 },
@@ -188,6 +188,8 @@ function normalizeModSlot(m) {
         polarity: m.polarity ? String(m.polarity).trim() : '',
         drain: typeof m.drain === 'number' ? m.drain : null,
         rarity: inferModRarity(m),
+        effect: m.effect ? String(m.effect).trim() : '',
+        source: m.source ? String(m.source).trim() : '',
         note: m.note ? String(m.note).trim() : ''
     };
 }
@@ -280,7 +282,197 @@ function getPolarityMeta(pol) {
     return BUILD_POLARITY_SYMBOLS[key] || { symbol: pol.slice(0, 1).toUpperCase(), label: pol };
 }
 
-function renderBuildModSlot(mod, slotLabel) {
+const MOD_API_CACHE_KEY = 'wf_mod_api_cache_v1';
+let _modDetailsByNameCache = null;
+let _modApiCache = null;
+const _modApiInFlight = {};
+let _activeHoverSlotKey = null;
+
+function _getModApiCache() {
+    if (!_modApiCache) {
+        _modApiCache = safeParseJson(localStorage.getItem(MOD_API_CACHE_KEY), {});
+    }
+    return _modApiCache;
+}
+
+function _saveModApiCache() {
+    if (!_modApiCache) return;
+    try {
+        localStorage.setItem(MOD_API_CACHE_KEY, JSON.stringify(_modApiCache));
+    } catch {
+        // Ignore storage quota errors
+    }
+}
+
+function lookupKnownModInfo(modName) {
+    if (!modName) return null;
+    const key = String(modName).trim().toLowerCase();
+    if (!key) return null;
+
+    if (!_modDetailsByNameCache && typeof MOD_DETAILS === 'object' && MOD_DETAILS) {
+        _modDetailsByNameCache = {};
+        Object.values(MOD_DETAILS).forEach(entry => {
+            if (entry && entry.name) {
+                _modDetailsByNameCache[entry.name.trim().toLowerCase()] = entry;
+            }
+        });
+    }
+    if (_modDetailsByNameCache && _modDetailsByNameCache[key]) {
+        return _modDetailsByNameCache[key];
+    }
+    if (typeof BUILD_MOD_CATALOG === 'object' && BUILD_MOD_CATALOG && BUILD_MOD_CATALOG[key]) {
+        return BUILD_MOD_CATALOG[key];
+    }
+    const apiCache = _getModApiCache();
+    if (apiCache && apiCache[key]) {
+        return apiCache[key];
+    }
+    return null;
+}
+
+function _cleanApiModStat(str) {
+    return String(str || '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/\\r\\n|\\n/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+async function fetchModInfoFromApi(modName) {
+    const key = String(modName || '').trim().toLowerCase();
+    if (!key || key.includes('riven')) return null;
+
+    const existing = lookupKnownModInfo(modName);
+    if (existing) return existing;
+
+    if (_modApiInFlight[key]) return _modApiInFlight[key];
+
+    _modApiInFlight[key] = (async () => {
+        try {
+            const resp = await fetch(`https://api.warframestat.us/mods/search/${encodeURIComponent(modName.trim())}`);
+            if (!resp.ok) return null;
+            const list = await resp.json();
+            if (!Array.isArray(list) || list.length === 0) return null;
+
+            const exactMatches = list.filter(m => m && m.name && m.name.trim().toLowerCase() === key);
+            const candidates = exactMatches.length > 0 ? exactMatches : list;
+            // Prefer non-PvP/non-Conclave entry with levelStats
+            const picked = candidates.find(m => m.levelStats && m.levelStats.length > 0 && !/conclave|pvp/i.test(m.uniqueName || ''))
+                || candidates.find(m => m.levelStats && m.levelStats.length > 0)
+                || candidates[0];
+            if (!picked) return null;
+
+            const maxLevel = picked.levelStats && picked.levelStats.length > 0
+                ? picked.levelStats[picked.levelStats.length - 1]
+                : null;
+            const statsArr = maxLevel && Array.isArray(maxLevel.stats) ? maxLevel.stats : [];
+            const effect = statsArr.map(_cleanApiModStat).filter(Boolean).join(' ')
+                || _cleanApiModStat(picked.description || '');
+
+            const polMeta = getPolarityMeta(picked.polarity);
+            const baseDrain = typeof picked.baseDrain === 'number' ? Math.abs(picked.baseDrain) : null;
+            const fusionLimit = typeof picked.fusionLimit === 'number' ? picked.fusionLimit : null;
+            const drain = (baseDrain !== null && fusionLimit !== null) ? (baseDrain + fusionLimit) : baseDrain;
+            const rank = fusionLimit !== null ? `Rank ${fusionLimit} / ${fusionLimit}` : '';
+
+            let source = '';
+            if (Array.isArray(picked.drops) && picked.drops.length > 0) {
+                const seenLocs = new Set();
+                const topDrops = [];
+                for (const d of picked.drops) {
+                    if (!d || !d.location) continue;
+                    const loc = String(d.location).trim();
+                    if (seenLocs.has(loc)) continue;
+                    seenLocs.add(loc);
+                    const pct = typeof d.chance === 'number' ? ` (${(d.chance <= 1 ? d.chance * 100 : d.chance).toFixed(1).replace(/\.0$/, '')}%)` : '';
+                    topDrops.push(`${loc}${pct}`);
+                    if (topDrops.length >= 3) break;
+                }
+                source = topDrops.join(' • ');
+            }
+
+            const entry = {
+                name: picked.name || modName,
+                polarity: polMeta ? polMeta.label : (picked.polarity || 'Unpolarized'),
+                symbol: polMeta ? polMeta.symbol : '•',
+                drain,
+                rank,
+                effect: effect || 'No description available.',
+                source
+            };
+
+            const cache = _getModApiCache();
+            cache[key] = entry;
+            _saveModApiCache();
+            return entry;
+        } catch {
+            return null;
+        } finally {
+            delete _modApiInFlight[key];
+        }
+    })();
+
+    return _modApiInFlight[key];
+}
+
+function getBuildModTooltipData(buildId, slotKind, slotIdx) {
+    const build = savedBuilds.find(b => b.id === buildId);
+    if (!build) return null;
+    let mod = null;
+    if (slotKind === 'aura') mod = build.aura;
+    else if (slotKind === 'stance') mod = build.stance;
+    else if (slotKind === 'exilus') mod = build.exilus;
+    else if (slotKind === 'mod') mod = build.mods[slotIdx] || null;
+    if (!mod) return null;
+
+    const known = lookupKnownModInfo(mod.name);
+    const polMeta = getPolarityMeta(mod.polarity);
+
+    const drain = (mod.drain !== null && mod.drain !== undefined)
+        ? mod.drain
+        : (known && known.drain !== null && known.drain !== undefined ? known.drain : null);
+    const polarity = polMeta ? polMeta.label : (known ? known.polarity : 'Unpolarized');
+    const symbol = polMeta ? polMeta.symbol : (known ? known.symbol : '•');
+    const rank = mod.rank !== null
+        ? (mod.maxRank !== null ? `Rank ${mod.rank} / ${mod.maxRank}` : `Rank ${mod.rank}`)
+        : (known && known.rank ? known.rank : (mod.rarity || 'Mod'));
+
+    let effect = mod.effect || (known ? known.effect : '');
+    if (mod.note) {
+        effect = effect ? `${effect} (${mod.note})` : mod.note;
+    }
+
+    const needsFetch = !known && !mod.effect && !String(mod.name || '').toLowerCase().includes('riven');
+    if (!effect) {
+        effect = needsFetch ? 'Loading mod details from Warframe database...' : `${mod.rarity || 'Warframe'} mod.`;
+    }
+
+    const source = mod.source || (known ? known.source : '');
+    return { name: mod.name, polarity, symbol, drain, rank, effect, source, needsFetch };
+}
+
+function renderModTooltipContent(data) {
+    document.getElementById('tt-name').textContent = data.name;
+    document.getElementById('tt-pol-symbol').textContent = data.symbol;
+    document.getElementById('tt-drain').textContent = data.drain !== null && data.drain !== undefined ? data.drain : '—';
+    document.getElementById('tt-rank').textContent = data.rank;
+    document.getElementById('tt-effect').textContent = data.effect;
+    const sourceEl = document.getElementById('tt-source');
+    if (sourceEl) {
+        if (data.source) {
+            sourceEl.innerHTML = `<strong>Where to Farm:</strong> ${escapeHtml(data.source)}`;
+            sourceEl.style.display = 'block';
+        } else {
+            sourceEl.style.display = 'none';
+        }
+    }
+    document.getElementById('tt-pol-name').textContent = `Polarity: ${data.polarity}`;
+    document.getElementById('tt-pol-halved').textContent = (data.drain !== null && data.drain !== undefined)
+        ? `Matched Slot: ${Math.ceil(data.drain / 2)}`
+        : '';
+}
+
+function renderBuildModSlot(mod, slotLabel, buildId, slotKind, slotIdx) {
     if (!mod) {
         return `
             <div class="build-mod-slot empty${slotLabel ? ' special-slot' : ''}">
@@ -299,7 +491,10 @@ function renderBuildModSlot(mod, slotLabel) {
         : '';
 
     return `
-        <div class="build-mod-slot rarity-${escapeHtml(rarityKey)}${slotLabel ? ' special-slot' : ''}" title="${escapeHtml(mod.name)}${mod.note ? ' — ' + escapeHtml(mod.note) : ''}">
+        <div class="build-mod-slot rarity-${escapeHtml(rarityKey)}${slotLabel ? ' special-slot' : ''}"
+             data-bmod-build="${escapeHtml(buildId)}"
+             data-bmod-kind="${escapeHtml(slotKind)}"
+             data-bmod-idx="${slotIdx}">
             <div class="build-mod-top">
                 <span class="build-slot-type">${escapeHtml(slotLabel || mod.rarity || '')}</span>
                 ${drainHtml}
@@ -320,20 +515,20 @@ function renderBuildCard(build) {
     // Special top row (Aura / Stance / Exilus)
     const specialSlots = [];
     if (build.category === 'Warframe' || build.aura) {
-        specialSlots.push(renderBuildModSlot(build.aura, 'Aura'));
+        specialSlots.push(renderBuildModSlot(build.aura, 'Aura', build.id, 'aura', 0));
     }
     if (build.category === 'Melee' || build.stance) {
-        specialSlots.push(renderBuildModSlot(build.stance, 'Stance'));
+        specialSlots.push(renderBuildModSlot(build.stance, 'Stance', build.id, 'stance', 0));
     }
     if (build.category === 'Warframe' || build.category === 'Primary' || build.category === 'Secondary' || build.category === 'Melee' || build.exilus) {
-        specialSlots.push(renderBuildModSlot(build.exilus, build.category === 'Melee' ? 'Exilus / Tennokai' : 'Exilus'));
+        specialSlots.push(renderBuildModSlot(build.exilus, build.category === 'Melee' ? 'Exilus / Tennokai' : 'Exilus', build.id, 'exilus', 0));
     }
 
     const specialRowHtml = specialSlots.length > 0
         ? `<div class="build-special-row">${specialSlots.join('')}</div>`
         : '';
 
-    const modsHtml = build.mods.map(m => renderBuildModSlot(m, '')).join('');
+    const modsHtml = build.mods.map((m, idx) => renderBuildModSlot(m, '', build.id, 'mod', idx)).join('');
     const gridClass = build.mods.length > 8 ? 'build-mod-grid cols-5' : 'build-mod-grid';
 
     // Arcanes row
@@ -877,6 +1072,58 @@ function initBuildsTab() {
     if (promptModal) {
         promptModal.addEventListener('click', (e) => {
             if (e.target === promptModal) closeBuildPromptModal();
+        });
+    }
+
+    const buildsList = document.getElementById('builds-list');
+    if (buildsList) {
+        buildsList.addEventListener('mouseover', (e) => {
+            const slot = e.target.closest('.build-mod-slot[data-bmod-build]');
+            if (!slot) return;
+            const tt = document.getElementById('mod-tooltip');
+            if (!tt) return;
+
+            const buildId = slot.dataset.bmodBuild;
+            const slotKind = slot.dataset.bmodKind;
+            const slotIdx = parseInt(slot.dataset.bmodIdx, 10) || 0;
+            const hoverKey = `${buildId}:${slotKind}:${slotIdx}`;
+            _activeHoverSlotKey = hoverKey;
+
+            const data = getBuildModTooltipData(buildId, slotKind, slotIdx);
+            if (!data) return;
+
+            renderModTooltipContent(data);
+            tt.classList.add('visible');
+            if (typeof positionTooltip === 'function') positionTooltip(e);
+
+            if (data.needsFetch) {
+                fetchModInfoFromApi(data.name).then(fetched => {
+                    if (_activeHoverSlotKey !== hoverKey || !tt.classList.contains('visible')) return;
+                    if (fetched) {
+                        const updated = getBuildModTooltipData(buildId, slotKind, slotIdx);
+                        if (updated) renderModTooltipContent(updated);
+                    } else {
+                        const effEl = document.getElementById('tt-effect');
+                        if (effEl) effEl.textContent = 'Mod details not found in Warframe database.';
+                    }
+                });
+            }
+        });
+
+        buildsList.addEventListener('mousemove', (e) => {
+            const tt = document.getElementById('mod-tooltip');
+            if (tt && tt.classList.contains('visible') && typeof positionTooltip === 'function') {
+                positionTooltip(e);
+            }
+        });
+
+        buildsList.addEventListener('mouseout', (e) => {
+            const slot = e.target.closest('.build-mod-slot[data-bmod-build]');
+            if (!slot) return;
+            if (e.relatedTarget && slot.contains(e.relatedTarget)) return;
+            _activeHoverSlotKey = null;
+            const tt = document.getElementById('mod-tooltip');
+            if (tt) tt.classList.remove('visible');
         });
     }
 
